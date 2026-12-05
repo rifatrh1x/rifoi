@@ -4,7 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { formatPrice } from "@/lib/utils";
-import { LoadingState } from "@/components/ui";
+import { LoadingState, buttonClass } from "@/components/ui";
 
 type Snapshot = {
   orderRef: string;
@@ -44,9 +44,9 @@ function SuccessInner() {
   return (
     <div className="mx-auto max-w-2xl px-4 py-12">
       <div className="rounded-3xl border border-neutral-200/80 bg-white p-8 text-center md:p-10">
-        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-emerald-100">
+        <div className="animate-check-pop mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-emerald-100">
           <svg viewBox="0 0 24 24" className="h-10 w-10 text-emerald-600" fill="none" stroke="currentColor" strokeWidth="2.5">
-            <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" className="animate-check-draw" pathLength={26} />
           </svg>
         </div>
         <h1 className="mt-5 font-display text-2xl font-extrabold md:text-3xl">Thank You! Order Placed 🎉</h1>
@@ -57,7 +57,7 @@ function SuccessInner() {
           <div className="mx-auto mt-5 max-w-xs rounded-2xl bg-neutral-50 px-6 py-4 ring-1 ring-neutral-200">
             <p className="text-xs font-bold uppercase tracking-wider text-neutral-400">Order Reference</p>
             <p className="mt-1 font-display text-xl font-extrabold text-neutral-900">{order?.orderRef || ref}</p>
-            {order && <p className="mt-1 text-sm font-bold text-red-700">{formatPrice(order.total)} • {order.paymentMethod}</p>}
+            {order && <p className="mt-1 text-sm font-bold text-brand">{formatPrice(order.total)} • {order.paymentMethod}</p>}
           </div>
         )}
 
@@ -72,7 +72,7 @@ function SuccessInner() {
               href={order.waUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-3 block rounded-xl bg-[#25D366] py-3 text-center text-sm font-extrabold text-white transition hover:brightness-95"
+              className={buttonClass("whatsapp", "mt-3 w-full")}
             >
               Send Order via WhatsApp
             </a>
@@ -80,10 +80,10 @@ function SuccessInner() {
         )}
 
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Link href="/track-order" className="rounded-xl bg-neutral-900 px-6 py-3 text-sm font-bold text-white hover:bg-red-700">
+          <Link href="/track-order" className={buttonClass("dark")}>
             Track Your Order
           </Link>
-          <Link href="/shop" className="rounded-xl border border-neutral-200 px-6 py-3 text-sm font-bold text-neutral-700 hover:border-neutral-400">
+          <Link href="/shop" className={buttonClass("outline")}>
             Continue Shopping
           </Link>
         </div>

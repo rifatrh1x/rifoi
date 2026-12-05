@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { buttonClass } from "@/components/ui";
 
 export default function NotFound() {
   return (
@@ -9,10 +10,10 @@ export default function NotFound() {
         Sorry, the page you are looking for does not exist or has been moved.
       </p>
       <div className="mt-6 flex gap-3">
-        <Link href="/" className="rounded-xl bg-neutral-900 px-6 py-3 text-sm font-bold text-white hover:bg-red-700">
+        <Link href="/" className={buttonClass("dark")}>
           Go Home
         </Link>
-        <Link href="/shop" className="rounded-xl border border-neutral-200 bg-white px-6 py-3 text-sm font-bold hover:border-neutral-400">
+        <Link href="/shop" className={buttonClass("outline")}>
           Shop Now
         </Link>
       </div>

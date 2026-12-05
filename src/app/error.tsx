@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { Button } from "@/components/ui";
 
 export default function ErrorPage({ error, reset }: { error: Error; reset: () => void }) {
   useEffect(() => {
@@ -17,9 +18,9 @@ export default function ErrorPage({ error, reset }: { error: Error; reset: () =>
       <p className="mt-2 text-sm text-neutral-500">
         An unexpected error occurred. Please try again, or contact us on WhatsApp if the problem continues.
       </p>
-      <button onClick={reset} className="mt-6 rounded-xl bg-neutral-900 px-6 py-3 text-sm font-bold text-white hover:bg-red-700">
+      <Button variant="dark" onClick={reset} className="mt-6">
         Try Again
-      </button>
+      </Button>
     </div>
   );
 }

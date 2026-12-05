@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useConfig, useToast } from "@/lib/store";
+import { Button } from "@/components/ui";
 
 export default function ContactPage() {
   const { config } = useConfig();
@@ -42,7 +43,7 @@ export default function ContactPage() {
   };
 
   const inputCls =
-    "w-full rounded-xl border border-neutral-200 px-4 py-2.5 text-sm outline-none focus:border-red-700 focus:ring-2 focus:ring-red-100";
+    "w-full rounded-xl border border-neutral-200 px-4 py-3 text-base outline-none focus:border-brand focus:ring-2 focus:ring-brand-light";
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
@@ -96,9 +97,9 @@ export default function ContactPage() {
               <label className="mb-1 block text-xs font-bold text-neutral-600">Message *</label>
               <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={4} placeholder="Write your message…" className={inputCls} />
             </div>
-            <button type="submit" disabled={sending} className="w-full rounded-xl bg-neutral-900 py-3 text-sm font-extrabold text-white hover:bg-red-700 disabled:opacity-60">
+            <Button variant="dark" type="submit" disabled={sending} className="w-full">
               {sending ? "Sending…" : "Send Message"}
-            </button>
+            </Button>
           </div>
         </form>
       </div>

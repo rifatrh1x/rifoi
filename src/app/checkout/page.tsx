@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCart, useConfig, useToast } from "@/lib/store";
 import { BD_DISTRICTS, formatPrice, orderWhatsAppUrl } from "@/lib/utils";
-import { EmptyState } from "@/components/ui";
+import { Button, EmptyState } from "@/components/ui";
 import { ProductImage } from "@/components/ProductCard";
 
 type Method = "bkash" | "nagad" | "rocket" | "cod";
@@ -157,7 +157,7 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
+    <div className="mx-auto max-w-6xl px-4 py-8 pb-28 lg:pb-8">
       <h1 className="font-display text-2xl font-extrabold md:text-3xl">Checkout</h1>
       <p className="mt-1 text-sm text-neutral-500">Guest checkout — no account needed.</p>
 
@@ -169,19 +169,19 @@ export default function CheckoutPage() {
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <div className="sm:col-span-1">
                 <label className="mb-1 block text-xs font-bold text-neutral-600">Full Name *</label>
-                <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Tanvir Ahmed" className="w-full rounded-xl border border-neutral-200 px-4 py-2.5 text-sm outline-none focus:border-red-700 focus:ring-2 focus:ring-red-100" />
+                <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Tanvir Ahmed" className="w-full rounded-xl border border-neutral-200 px-4 py-3 text-base outline-none focus:border-brand focus:ring-2 focus:ring-brand-light" />
               </div>
               <div>
                 <label className="mb-1 block text-xs font-bold text-neutral-600">Phone Number *</label>
-                <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="01XXXXXXXXX" inputMode="tel" className="w-full rounded-xl border border-neutral-200 px-4 py-2.5 text-sm outline-none focus:border-red-700 focus:ring-2 focus:ring-red-100" />
+                <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="01XXXXXXXXX" inputMode="tel" className="w-full rounded-xl border border-neutral-200 px-4 py-3 text-base outline-none focus:border-brand focus:ring-2 focus:ring-brand-light" />
               </div>
               <div className="sm:col-span-2">
                 <label className="mb-1 block text-xs font-bold text-neutral-600">Email (optional)</label>
-                <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@email.com" type="email" className="w-full rounded-xl border border-neutral-200 px-4 py-2.5 text-sm outline-none focus:border-red-700 focus:ring-2 focus:ring-red-100" />
+                <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@email.com" type="email" className="w-full rounded-xl border border-neutral-200 px-4 py-3 text-base outline-none focus:border-brand focus:ring-2 focus:ring-brand-light" />
               </div>
               <div>
                 <label className="mb-1 block text-xs font-bold text-neutral-600">District *</label>
-                <select value={district} onChange={(e) => setDistrict(e.target.value)} className="w-full rounded-xl border border-neutral-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-red-700">
+                <select value={district} onChange={(e) => setDistrict(e.target.value)} className="w-full rounded-xl border border-neutral-200 bg-white px-4 py-3 text-base outline-none focus:border-brand">
                   {BD_DISTRICTS.map((d) => (
                     <option key={d} value={d}>{d}</option>
                   ))}
@@ -189,15 +189,15 @@ export default function CheckoutPage() {
               </div>
               <div>
                 <label className="mb-1 block text-xs font-bold text-neutral-600">Area / Thana</label>
-                <input value={area} onChange={(e) => setArea(e.target.value)} placeholder="e.g. Mirpur, Uttara" className="w-full rounded-xl border border-neutral-200 px-4 py-2.5 text-sm outline-none focus:border-red-700 focus:ring-2 focus:ring-red-100" />
+                <input value={area} onChange={(e) => setArea(e.target.value)} placeholder="e.g. Mirpur, Uttara" className="w-full rounded-xl border border-neutral-200 px-4 py-3 text-base outline-none focus:border-brand focus:ring-2 focus:ring-brand-light" />
               </div>
               <div className="sm:col-span-2">
                 <label className="mb-1 block text-xs font-bold text-neutral-600">Full Delivery Address *</label>
-                <textarea value={address} onChange={(e) => setAddress(e.target.value)} rows={2} placeholder="House, Road, Area…" className="w-full rounded-xl border border-neutral-200 px-4 py-2.5 text-sm outline-none focus:border-red-700 focus:ring-2 focus:ring-red-100" />
+                <textarea value={address} onChange={(e) => setAddress(e.target.value)} rows={2} placeholder="House, Road, Area…" className="w-full rounded-xl border border-neutral-200 px-4 py-3 text-base outline-none focus:border-brand focus:ring-2 focus:ring-brand-light" />
               </div>
               <div className="sm:col-span-2">
                 <label className="mb-1 block text-xs font-bold text-neutral-600">Delivery Instructions (optional)</label>
-                <input value={instructions} onChange={(e) => setInstructions(e.target.value)} placeholder="e.g. Call before delivery" className="w-full rounded-xl border border-neutral-200 px-4 py-2.5 text-sm outline-none focus:border-red-700 focus:ring-2 focus:ring-red-100" />
+                <input value={instructions} onChange={(e) => setInstructions(e.target.value)} placeholder="e.g. Call before delivery" className="w-full rounded-xl border border-neutral-200 px-4 py-3 text-base outline-none focus:border-brand focus:ring-2 focus:ring-brand-light" />
               </div>
             </div>
           </section>
@@ -210,7 +210,7 @@ export default function CheckoutPage() {
                 <button
                   key={m}
                   onClick={() => setMethod(m)}
-                  className={`rounded-xl border-2 p-4 text-left transition ${activeMethod === m ? "border-red-700 bg-red-50" : "border-neutral-200 hover:border-neutral-300"}`}
+                  className={`rounded-xl border-2 p-4 text-left transition ${activeMethod === m ? "border-brand bg-brand-light" : "border-neutral-200 hover:border-neutral-300"}`}
                 >
                   <p className="text-sm font-extrabold">{methodMeta[m].label}</p>
                   {methodMeta[m].number && m !== "cod" && (
@@ -234,7 +234,7 @@ export default function CheckoutPage() {
                     value={trxId}
                     onChange={(e) => setTrxId(e.target.value)}
                     placeholder="e.g. 9HXK2LDM4P"
-                    className="w-full rounded-xl border border-neutral-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-red-700 focus:ring-2 focus:ring-red-100"
+                    className="w-full rounded-xl border border-neutral-200 bg-white px-4 py-3 text-base outline-none focus:border-brand focus:ring-2 focus:ring-brand-light"
                   />
                   <p className="mt-2 text-xs text-amber-700">
                     Your payment stays <b>Pending Verification</b> until our team verifies the transaction. Never share your PIN or OTP with anyone.
@@ -251,8 +251,8 @@ export default function CheckoutPage() {
           <div className="mt-4 max-h-64 space-y-3 overflow-y-auto">
             {items.map((it) => (
               <div key={`${it.productId}-${it.variantId || "b"}`} className="flex gap-3">
-                <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-neutral-100">
-                  <ProductImage src={it.image} alt={it.name} className="h-full w-full" />
+                <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-neutral-100">
+                  <ProductImage src={it.image} alt={it.name} className="h-full w-full" sizes="56px" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="clamp-1 text-xs font-bold">{it.name}</p>
@@ -273,8 +273,8 @@ export default function CheckoutPage() {
               </div>
             ) : (
               <div className="flex gap-2">
-                <input value={coupon} onChange={(e) => setCoupon(e.target.value.toUpperCase())} placeholder="Enter code" className="w-full rounded-xl border border-neutral-200 px-4 py-2.5 text-sm uppercase outline-none focus:border-red-700" />
-                <button onClick={applyCoupon} className="shrink-0 rounded-xl bg-neutral-900 px-4 text-sm font-bold text-white hover:bg-red-700">Apply</button>
+                <input value={coupon} onChange={(e) => setCoupon(e.target.value.toUpperCase())} placeholder="Enter code" className="w-full rounded-xl border border-neutral-200 px-4 py-3 text-base uppercase outline-none focus:border-brand" />
+                <Button variant="dark" onClick={applyCoupon} className="shrink-0">Apply</Button>
               </div>
             )}
           </div>
@@ -283,19 +283,31 @@ export default function CheckoutPage() {
             <div className="flex justify-between text-neutral-600"><span>Subtotal</span><b className="text-neutral-900">{formatPrice(subtotal)}</b></div>
             {discount > 0 && <div className="flex justify-between text-emerald-700"><span>Discount</span><b>−{formatPrice(discount)}</b></div>}
             <div className="flex justify-between text-neutral-600"><span>Delivery ({district})</span><b className="text-neutral-900">{deliveryFee === 0 ? "FREE" : formatPrice(deliveryFee)}</b></div>
-            <div className="flex justify-between border-t border-neutral-100 pt-3 text-lg font-extrabold"><span>Total</span><span className="text-red-700">{formatPrice(total)}</span></div>
+            <div className="flex justify-between border-t border-neutral-100 pt-3 text-lg font-extrabold"><span>Total</span><span className="text-brand">{formatPrice(total)}</span></div>
           </div>
 
-          <button
-            onClick={placeOrder}
-            disabled={placing}
-            className="mt-5 w-full rounded-xl bg-red-700 py-4 text-sm font-extrabold text-white transition hover:bg-red-600 disabled:opacity-60"
-          >
+          <Button onClick={placeOrder} disabled={placing} className="mt-5 w-full">
             {placing ? "Placing Order…" : `Place Order • ${formatPrice(total)}`}
-          </button>
+          </Button>
           <p className="mt-3 text-center text-[11px] leading-relaxed text-neutral-500">
             By placing this order you agree to our <Link href="/terms" className="underline">Terms</Link> and <Link href="/return-policy" className="underline">Return Policy</Link>.
           </p>
+        </div>
+      </div>
+
+      {/* Mobile sticky place-order bar — same placeOrder handler as the summary button */}
+      <div
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-neutral-200 bg-white/95 px-4 py-3 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] backdrop-blur lg:hidden"
+        style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
+      >
+        <div className="flex items-center gap-3">
+          <div className="shrink-0">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-neutral-500">Total</p>
+            <p className="text-base font-extrabold leading-tight text-neutral-900">{formatPrice(total)}</p>
+          </div>
+          <Button onClick={placeOrder} disabled={placing} className="flex-1">
+            {placing ? "Placing…" : "Place Order"}
+          </Button>
         </div>
       </div>
     </div>

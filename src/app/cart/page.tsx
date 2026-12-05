@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCart, useConfig } from "@/lib/store";
 import { formatPrice } from "@/lib/utils";
-import { EmptyState } from "@/components/ui";
+import { EmptyState, buttonClass } from "@/components/ui";
 import { ProductImage } from "@/components/ProductCard";
 
 export default function CartPage() {
@@ -31,7 +31,7 @@ export default function CartPage() {
     <div className="mx-auto max-w-5xl px-4 py-8">
       <div className="mb-6 flex items-center justify-between">
         <h1 className="font-display text-2xl font-extrabold md:text-3xl">Shopping Cart ({items.length})</h1>
-        <button onClick={clear} className="text-sm font-semibold text-red-700 hover:underline">
+        <button onClick={clear} className="flex min-h-11 items-center px-1 text-sm font-semibold text-brand hover:underline">
           Clear all
         </button>
       </div>
@@ -55,22 +55,22 @@ export default function CartPage() {
         <div className="space-y-3">
           {items.map((it) => (
             <div key={`${it.productId}-${it.variantId || "base"}`} className="flex gap-4 rounded-2xl border border-neutral-200/80 bg-white p-4">
-              <Link href={`/product/${it.slug}`} className="h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-neutral-100">
-                <ProductImage src={it.image} alt={it.name} className="h-full w-full" />
+              <Link href={`/product/${it.slug}`} className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-neutral-100">
+                <ProductImage src={it.image} alt={it.name} className="h-full w-full" sizes="96px" />
               </Link>
               <div className="flex flex-1 flex-col">
-                <Link href={`/product/${it.slug}`} className="clamp-2 text-sm font-bold hover:text-red-700">
+                <Link href={`/product/${it.slug}`} className="clamp-2 text-sm font-bold hover:text-brand">
                   {it.name}
                 </Link>
                 {it.variantLabel && <p className="mt-0.5 text-xs text-neutral-500">{it.variantLabel}</p>}
                 <p className="mt-1 text-sm font-extrabold">{formatPrice(it.unitPrice)}</p>
                 <div className="mt-auto flex items-center justify-between pt-2">
-                  <div className="flex items-center rounded-lg border border-neutral-200">
-                    <button onClick={() => setQty(it.productId, it.variantId, it.qty - 1)} className="px-3 py-1.5 font-bold" aria-label="Decrease">−</button>
+                  <div className="flex items-center rounded-full border border-neutral-200">
+                    <button onClick={() => setQty(it.productId, it.variantId, it.qty - 1)} className="flex min-h-11 min-w-11 items-center justify-center font-bold" aria-label="Decrease">−</button>
                     <span className="w-8 text-center text-sm font-bold">{it.qty}</span>
-                    <button onClick={() => setQty(it.productId, it.variantId, it.qty + 1)} className="px-3 py-1.5 font-bold" aria-label="Increase">+</button>
+                    <button onClick={() => setQty(it.productId, it.variantId, it.qty + 1)} className="flex min-h-11 min-w-11 items-center justify-center font-bold" aria-label="Increase">+</button>
                   </div>
-                  <button onClick={() => remove(it.productId, it.variantId)} className="text-xs font-bold text-red-600 hover:underline">
+                  <button onClick={() => remove(it.productId, it.variantId)} className="flex min-h-11 items-center px-1 text-xs font-bold text-red-600 hover:underline">
                     Remove
                   </button>
                 </div>
@@ -78,7 +78,7 @@ export default function CartPage() {
               <p className="hidden text-sm font-extrabold sm:block">{formatPrice(it.unitPrice * it.qty)}</p>
             </div>
           ))}
-          <Link href="/shop" className="inline-block text-sm font-bold text-neutral-600 hover:text-red-700">
+          <Link href="/shop" className="inline-block text-sm font-bold text-neutral-600 hover:text-brand">
             ← Continue Shopping
           </Link>
         </div>
@@ -99,10 +99,7 @@ export default function CartPage() {
               <span>{formatPrice(subtotal)}</span>
             </div>
           </div>
-          <Link
-            href="/checkout"
-            className="mt-5 block rounded-xl bg-red-700 py-3.5 text-center text-sm font-extrabold text-white transition hover:bg-red-600"
-          >
+          <Link href="/checkout" className={buttonClass("primary", "mt-5 w-full")}>
             Proceed to Checkout
           </Link>
           <p className="mt-3 text-center text-xs text-neutral-500">

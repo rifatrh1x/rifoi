@@ -1,10 +1,12 @@
+import Image from "next/image";
 import Link from "next/link";
 import { db } from "@/db";
 import { banners, categories, productImages, products } from "@/db/schema";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { getSiteSettings } from "@/lib/settings";
-import ProductCard from "@/components/ProductCard";
-import { SectionHeader, EmptyState } from "@/components/ui";
+import ProductCard, { isOptimizable } from "@/components/ProductCard";
+import Reveal from "@/components/Reveal";
+import { SectionHeader, EmptyState, buttonClass } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -58,6 +60,8 @@ export default async function HomePage() {
     .groupBy(products.categoryId);
   const countMap: Record<string, number> = {};
   for (const c of counts) if (c.categoryId) countMap[c.categoryId] = Number(c.count);
+  // Hide categories with no published products — no empty shelves on display
+  const visibleCats = cats.filter((c) => (countMap[c.id] || 0) > 0);
 
   const [newArrivals, featured, bestSellers, allRecent] = await Promise.all([
     db.select().from(products).where(and(eq(products.status, "published"), eq(products.isNewArrival, true))).orderBy(desc(products.createdAt)).limit(8),
@@ -77,16 +81,27 @@ export default async function HomePage() {
       {/* HERO */}
       <section className="relative overflow-hidden bg-neutral-950 text-white">
         <div className="absolute inset-0 opacity-20">
-          <div className="absolute -left-24 -top-24 h-96 w-96 rounded-full bg-red-700 blur-3xl" />
-          <div className="absolute -bottom-32 right-0 h-96 w-96 rounded-full bg-red-900 blur-3xl" />
+          <div className="absolute -left-24 -top-24 h-96 w-96 rounded-full bg-brand blur-3xl" />
+          <div className="absolute -bottom-32 right-0 h-96 w-96 rounded-full bg-brand-dark blur-3xl" />
         </div>
         {settings.heroImage || hero?.imageUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={hero?.imageUrl || settings.heroImage}
-            alt="RIFOI featured collection"
-            className="absolute inset-0 h-full w-full object-cover opacity-30"
-          />
+          isOptimizable(hero?.imageUrl || settings.heroImage) ? (
+            <Image
+              src={hero?.imageUrl || settings.heroImage}
+              alt="RIFOI featured collection"
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover opacity-30"
+            />
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={hero?.imageUrl || settings.heroImage}
+              alt="RIFOI featured collection"
+              className="absolute inset-0 h-full w-full object-cover opacity-30"
+            />
+          )
         ) : null}
         <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-14 md:grid-cols-2 md:items-center md:py-24">
           <div className="animate-fade-up">
@@ -101,17 +116,14 @@ export default async function HomePage() {
               {hero?.subtitle || settings.heroSubtitle}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link
-                href={hero?.ctaLink || settings.heroCtaLink || "/shop"}
-                className="rounded-full bg-red-700 px-8 py-3.5 text-sm font-bold text-white shadow-lg shadow-red-900/40 transition hover:bg-red-600"
-              >
+              <Link href={hero?.ctaLink || settings.heroCtaLink || "/shop"} className={buttonClass("primary")}>
                 {hero?.ctaText || settings.heroCtaText || "Shop Now"}
               </Link>
               <a
                 href={waUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-full bg-white/10 px-8 py-3.5 text-sm font-bold text-white ring-1 ring-white/25 transition hover:bg-white/20"
+                className="inline-flex min-h-12 items-center justify-center rounded-full bg-white/10 px-6 text-sm font-semibold text-white ring-1 ring-white/25 transition hover:bg-white/20"
               >
                 WhatsApp Us
               </a>
@@ -126,29 +138,64 @@ export default async function HomePage() {
             <div className="relative mx-auto max-w-md">
               <div className="overflow-hidden rounded-3xl border border-white/15 bg-white/5 p-2 shadow-2xl backdrop-blur">
                 {settings.heroImage || hero?.imageUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={hero?.imageUrl || settings.heroImage} alt="RIFOI hero" className="aspect-[4/5] w-full rounded-2xl object-cover" />
+                  isOptimizable(hero?.imageUrl || settings.heroImage) ? (
+                    <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl">
+                      <Image src={hero?.imageUrl || settings.heroImage} alt="RIFOI hero" fill sizes="(max-width: 768px) 100vw, 40vw" className="object-cover" />
+                    </div>
+                  ) : (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={hero?.imageUrl || settings.heroImage} alt="RIFOI hero" className="aspect-[4/5] w-full rounded-2xl object-cover" />
+                  )
                 ) : (
                   <div className="flex aspect-[4/5] w-full flex-col items-center justify-center rounded-2xl bg-gradient-to-br from-red-800 via-neutral-900 to-neutral-950 p-8 text-center">
-                    <svg viewBox="0 0 64 64" className="h-24 w-24" fill="none">
-                      <circle cx="32" cy="32" r="29" stroke="#fff" strokeWidth="3" />
-                      <text x="32" y="44" textAnchor="middle" fontFamily="Georgia, serif" fontWeight="700" fontSize="34" fill="#fff">R</text>
-                    </svg>
+                    <Image src="/logo.png" alt="RIFOI logo" width={500} height={500} className="h-28 w-28 rounded-full bg-white/95 object-contain p-1.5" />
                     <p className="mt-6 font-display text-3xl font-extrabold tracking-[0.2em]">RIFOI</p>
                     <p className="mt-2 text-sm text-neutral-300">For your needs Rifoi</p>
                     <p className="mt-6 max-w-xs text-xs leading-relaxed text-neutral-400">
-                      Owner tip: upload a hero banner image from Admin → Banners to feature your latest collection here.
+                      Quality fashion, electronics & essentials — delivered across Bangladesh with cash on delivery.
                     </p>
                   </div>
                 )}
               </div>
               <div className="absolute -bottom-5 -left-5 rounded-2xl bg-white px-5 py-4 text-neutral-900 shadow-xl">
-                <p className="text-2xl font-extrabold text-red-700">৳</p>
+                <p className="text-2xl font-extrabold text-brand">৳</p>
                 <p className="text-xs font-semibold text-neutral-500">Fair prices in BDT</p>
               </div>
               <div className="absolute -right-4 -top-5 rounded-2xl bg-white px-5 py-4 text-neutral-900 shadow-xl">
                 <p className="text-2xl font-extrabold">COD</p>
                 <p className="text-xs font-semibold text-neutral-500">Pay on delivery</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Mobile hero visual (phones get a visual too, not just text) */}
+          <div className="animate-fade-up-1 md:hidden">
+            {settings.heroImage || hero?.imageUrl ? (
+              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-3xl border border-white/15 shadow-2xl">
+                {isOptimizable(hero?.imageUrl || settings.heroImage) ? (
+                  <Image src={hero?.imageUrl || settings.heroImage} alt="RIFOI hero" fill priority sizes="100vw" className="object-cover" />
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={hero?.imageUrl || settings.heroImage} alt="RIFOI hero" className="h-full w-full object-cover" />
+                )}
+              </div>
+            ) : (
+              <div className="flex items-center gap-4 rounded-3xl border border-white/15 bg-white/5 p-5 backdrop-blur">
+                <Image src="/logo.png" alt="RIFOI logo" width={500} height={500} className="h-20 w-20 shrink-0 rounded-full bg-white/95 object-contain p-1" />
+                <div>
+                  <p className="font-display text-xl font-extrabold tracking-[0.18em]">RIFOI</p>
+                  <p className="mt-0.5 text-xs text-neutral-300">For your needs Rifoi</p>
+                </div>
+              </div>
+            )}
+            <div className="mt-3 grid grid-cols-2 gap-3">
+              <div className="rounded-2xl bg-white px-4 py-3 text-neutral-900 shadow-lg">
+                <p className="text-lg font-extrabold leading-tight">COD</p>
+                <p className="text-[11px] font-semibold text-neutral-500">Pay on delivery</p>
+              </div>
+              <div className="rounded-2xl bg-white px-4 py-3 text-neutral-900 shadow-lg">
+                <p className="text-lg font-extrabold leading-tight text-brand">৳ Fair prices</p>
+                <p className="text-[11px] font-semibold text-neutral-500">Transparent BDT pricing</p>
               </div>
             </div>
           </div>
@@ -163,48 +210,55 @@ export default async function HomePage() {
             ["Cash on Delivery", "Pay at your doorstep"],
             ["WhatsApp Support", settings.whatsappLocal],
             ["Easy Returns", "7-day return support"],
-          ].map(([t, s]) => (
-            <div key={t} className="flex items-center gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-700">
+          ].map(([t, s], i) => (
+            <Reveal key={t} delay={i * 70} className="flex items-center gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-light text-brand">
                 <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </span>
               <div>
                 <p className="text-sm font-bold text-neutral-900">{t}</p>
                 <p className="text-xs text-neutral-500">{s}</p>
               </div>
-            </div>
+            </Reveal>
           ))}
         </div>
       </section>
 
       {/* CATEGORIES */}
       <section className="mx-auto max-w-7xl px-4 py-12">
-        <SectionHeader title="Shop by Category" subtitle="Find exactly what you need" href="/shop" />
-        {cats.length === 0 ? (
+        <Reveal>
+          <SectionHeader title="Shop by Category" subtitle="Find exactly what you need" href="/shop" />
+        </Reveal>
+        {visibleCats.length === 0 ? (
           <EmptyState title="Categories coming soon" message="Our categories are being prepared. Please check back shortly." />
         ) : (
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-            {cats.map((c, i) => (
-              <Link
-                key={c.id}
-                href={`/shop?category=${c.slug}`}
-                className={`group overflow-hidden rounded-2xl border border-neutral-200/80 bg-white transition hover:-translate-y-1 hover:shadow-lg animate-fade-up-${Math.min(i % 4, 3)}`}
-              >
-                <div className="aspect-[4/3] overflow-hidden bg-gradient-to-br from-neutral-100 to-neutral-200">
-                  {c.imageUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={c.imageUrl} alt={c.name} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center">
-                      <span className="font-display text-3xl font-extrabold text-neutral-300">{c.name.charAt(0)}</span>
-                    </div>
-                  )}
-                </div>
-                <div className="p-3 text-center">
-                  <p className="truncate text-sm font-bold text-neutral-900 group-hover:text-red-700">{c.name}</p>
-                  <p className="text-xs text-neutral-500">{countMap[c.id] || 0} items</p>
-                </div>
-              </Link>
+            {visibleCats.map((c, i) => (
+              <Reveal key={c.id} delay={(i % 6) * 60} className="h-full">
+                <Link
+                  href={`/shop?category=${c.slug}`}
+                  className="group block h-full overflow-hidden rounded-2xl border border-neutral-200/80 bg-white transition hover:-translate-y-1 hover:shadow-lg"
+                >
+                  <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-neutral-100 to-neutral-200">
+                    {c.imageUrl ? (
+                      isOptimizable(c.imageUrl) ? (
+                        <Image src={c.imageUrl} alt={c.name} fill sizes="(max-width: 640px) 50vw, 16vw" className="object-cover transition duration-500 group-hover:scale-105" />
+                      ) : (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={c.imageUrl} alt={c.name} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                      )
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center">
+                        <span className="font-display text-3xl font-extrabold text-neutral-300">{c.name.charAt(0)}</span>
+                      </div>
+                    )}
+                  </div>
+                  <div className="p-3 text-center">
+                    <p className="truncate text-sm font-bold text-neutral-900 group-hover:text-brand">{c.name}</p>
+                    <p className="text-xs text-neutral-500">{countMap[c.id]} items</p>
+                  </div>
+                </Link>
+              </Reveal>
             ))}
           </div>
         )}
@@ -212,7 +266,7 @@ export default async function HomePage() {
 
       {/* NEW ARRIVALS */}
       <section className="mx-auto max-w-7xl px-4 py-6">
-        <SectionHeader title="New Arrivals" subtitle="Fresh picks, just added" href="/shop?sort=newest" />
+        <Reveal><SectionHeader title="New Arrivals" subtitle="Fresh picks, just added" href="/shop?sort=newest" /></Reveal>
         {newArrivals.length === 0 ? (
           <EmptyState
             title="New products coming soon"
@@ -220,8 +274,10 @@ export default async function HomePage() {
           />
         ) : (
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-            {newArrivals.map((p) => (
-              <ProductCard key={p.id} product={toCard(p, firstById)} />
+            {newArrivals.map((p, i) => (
+              <Reveal key={p.id} delay={(i % 4) * 70} className="h-full">
+                <ProductCard product={toCard(p, firstById)} />
+              </Reveal>
             ))}
           </div>
         )}
@@ -234,14 +290,18 @@ export default async function HomePage() {
             {promoBanners.slice(0, 2).map((b) => (
               <div key={b.id} className="relative overflow-hidden rounded-3xl bg-neutral-900 p-8 text-white md:p-10">
                 {b.imageUrl && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={b.imageUrl} alt={b.title || "Promotion"} loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-40" />
+                  isOptimizable(b.imageUrl) ? (
+                    <Image src={b.imageUrl} alt={b.title || "Promotion"} fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover opacity-40" />
+                  ) : (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={b.imageUrl} alt={b.title || "Promotion"} loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-40" />
+                  )
                 )}
                 <div className="relative">
                   <h3 className="font-display text-2xl font-extrabold md:text-3xl">{b.title}</h3>
                   {b.subtitle && <p className="mt-2 max-w-md text-sm text-neutral-300">{b.subtitle}</p>}
                   {b.ctaText && b.ctaLink && (
-                    <Link href={b.ctaLink} className="mt-5 inline-block rounded-full bg-red-700 px-6 py-2.5 text-sm font-bold transition hover:bg-red-600">
+                    <Link href={b.ctaLink} className={buttonClass("primary", "mt-5")}>
                       {b.ctaText}
                     </Link>
                   )}
@@ -256,10 +316,12 @@ export default async function HomePage() {
       {hasSales && (
         <section className="bg-white py-12">
           <div className="mx-auto max-w-7xl px-4">
-            <SectionHeader title="Best Sellers" subtitle="Loved by customers across Bangladesh" href="/shop?sort=popular" />
+            <Reveal><SectionHeader title="Best Sellers" subtitle="Loved by customers across Bangladesh" href="/shop?sort=popular" /></Reveal>
             <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-              {bestSellers.map((p) => (
-                <ProductCard key={p.id} product={toCard(p, firstById)} />
+              {bestSellers.map((p, i) => (
+                <Reveal key={p.id} delay={(i % 4) * 70} className="h-full">
+                  <ProductCard product={toCard(p, firstById)} />
+                </Reveal>
               ))}
             </div>
           </div>
@@ -269,10 +331,12 @@ export default async function HomePage() {
       {/* FEATURED */}
       {featured.length > 0 && (
         <section className="mx-auto max-w-7xl px-4 py-12">
-          <SectionHeader title="Featured Products" subtitle="Handpicked quality by RIFOI" href="/shop" />
+          <Reveal><SectionHeader title="Featured Products" subtitle="Handpicked quality by RIFOI" href="/shop" /></Reveal>
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-            {featured.map((p) => (
-              <ProductCard key={p.id} product={toCard(p, firstById)} />
+            {featured.map((p, i) => (
+              <Reveal key={p.id} delay={(i % 4) * 70} className="h-full">
+                <ProductCard product={toCard(p, firstById)} />
+              </Reveal>
             ))}
           </div>
         </section>
@@ -282,16 +346,20 @@ export default async function HomePage() {
       {offerBanners.length > 0 && (
         <section className="mx-auto max-w-7xl px-4 pb-12">
           {offerBanners.slice(0, 1).map((b) => (
-            <div key={b.id} className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-red-800 via-red-700 to-neutral-900 p-8 text-center text-white md:p-12">
+            <div key={b.id} className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-red-800 via-brand to-neutral-900 p-8 text-center text-white md:p-12">
               {b.imageUrl && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={b.imageUrl} alt={b.title || "Offer"} loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-25" />
+                isOptimizable(b.imageUrl) ? (
+                  <Image src={b.imageUrl} alt={b.title || "Offer"} fill sizes="100vw" className="object-cover opacity-25" />
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={b.imageUrl} alt={b.title || "Offer"} loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-25" />
+                )
               )}
               <div className="relative">
                 <h3 className="font-display text-2xl font-extrabold md:text-4xl">{b.title}</h3>
                 {b.subtitle && <p className="mx-auto mt-3 max-w-xl text-sm text-red-100 md:text-base">{b.subtitle}</p>}
                 {b.ctaText && b.ctaLink && (
-                  <Link href={b.ctaLink} className="mt-6 inline-block rounded-full bg-white px-8 py-3 text-sm font-bold text-red-800 transition hover:bg-red-50">
+                  <Link href={b.ctaLink} className="mt-6 inline-flex min-h-12 items-center justify-center rounded-full bg-white px-8 text-sm font-semibold text-brand-dark transition hover:bg-brand-light">
                     {b.ctaText}
                   </Link>
                 )}
@@ -304,10 +372,12 @@ export default async function HomePage() {
       {/* EXPLORE ALL (fallback when sections empty) */}
       {totalPublished > 0 && newArrivals.length === 0 && featured.length === 0 && (
         <section className="mx-auto max-w-7xl px-4 py-12">
-          <SectionHeader title="Explore Products" href="/shop" />
+          <Reveal><SectionHeader title="Explore Products" href="/shop" /></Reveal>
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-            {allRecent.map((p) => (
-              <ProductCard key={p.id} product={toCard(p, firstById)} />
+            {allRecent.map((p, i) => (
+              <Reveal key={p.id} delay={(i % 4) * 70} className="h-full">
+                <ProductCard product={toCard(p, firstById)} />
+              </Reveal>
             ))}
           </div>
         </section>
@@ -326,14 +396,14 @@ export default async function HomePage() {
               ["Fair BDT Pricing", "Transparent prices in Bangladeshi Taka with no hidden charges at checkout."],
               ["Flexible Payments", "Pay with bKash, Nagad, Rocket or Cash on Delivery — your choice."],
               ["Dedicated Support", "Real human support on WhatsApp from 9 AM to 11 PM, every day."],
-            ].map(([t, d]) => (
-              <div key={t} className="rounded-2xl border border-neutral-200/80 bg-[#faf7f2] p-6">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-red-700 text-white">
+            ].map(([t, d], i) => (
+              <Reveal key={t} delay={i * 70} className="rounded-2xl border border-neutral-200/80 bg-[#faf7f2] p-6">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand text-white">
                   <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" /></svg>
                 </span>
                 <h3 className="mt-4 font-bold text-neutral-900">{t}</h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-neutral-500">{d}</p>
-              </div>
+              </Reveal>
             ))}
           </div>
         </div>
@@ -349,7 +419,7 @@ export default async function HomePage() {
               electronics and everyday essentials — we bring quality products to your doorstep with cash on delivery
               and friendly customer care.
             </p>
-            <Link href="/about" className="mt-5 inline-block rounded-full bg-white px-6 py-2.5 text-sm font-bold text-neutral-900 transition hover:bg-red-50">
+            <Link href="/about" className="mt-5 inline-flex min-h-12 items-center justify-center rounded-full bg-white px-6 text-sm font-semibold text-neutral-900 transition hover:bg-brand-light">
               Learn More
             </Link>
           </div>
@@ -359,10 +429,10 @@ export default async function HomePage() {
               Questions about products, orders or delivery? Message us anytime — we usually reply within minutes during support hours.
             </p>
             <div className="mt-5 flex flex-wrap gap-3">
-              <a href={waUrl} target="_blank" rel="noopener noreferrer" className="rounded-full bg-[#25D366] px-6 py-2.5 text-sm font-bold text-white transition hover:brightness-95">
+              <a href={waUrl} target="_blank" rel="noopener noreferrer" className={buttonClass("whatsapp")}>
                 WhatsApp: {settings.whatsappLocal}
               </a>
-              <Link href="/contact" className="rounded-full bg-neutral-900 px-6 py-2.5 text-sm font-bold text-white transition hover:bg-red-700">
+              <Link href="/contact" className={buttonClass("dark")}>
                 Contact Page
               </Link>
             </div>

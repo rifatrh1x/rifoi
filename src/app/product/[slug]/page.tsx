@@ -153,7 +153,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8">
+    <div className="mx-auto max-w-7xl px-4 py-8 pb-28 lg:pb-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <nav className="mb-6 flex items-center gap-2 text-xs text-neutral-500" aria-label="Breadcrumb">
         <Link href="/" className="hover:text-red-700">Home</Link>

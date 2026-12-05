@@ -45,7 +45,7 @@ export const DEFAULT_SETTINGS: SiteConfig = {
   facebookUrl: FACEBOOK_URL,
   supportPhone: WHATSAPP_NUMBER_LOCAL,
   supportEmail: "support@rifoi.com",
-  storeAddress: "Dhaka, Bangladesh (update from Admin → Settings)",
+  storeAddress: "Dhaka, Bangladesh",
   deliveryDhaka: "60",
   deliveryOutside: "120",
   freeShippingThreshold: "0",

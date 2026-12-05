@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
 import { StoreProvider } from "@/lib/store";
@@ -8,7 +8,15 @@ import WhatsAppFloat from "@/components/WhatsAppFloat";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
+export const viewport: Viewport = {
+  themeColor: "#141210",
+};
+
 export const metadata: Metadata = {
+  icons: {
+    icon: "/logo.png",
+    apple: "/logo.png",
+  },
   metadataBase: new URL(siteUrl),
   title: {
     default: "RIFOI — For your needs Rifoi | Online Shopping in Bangladesh",

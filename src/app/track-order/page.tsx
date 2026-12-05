@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { formatPrice } from "@/lib/utils";
+import { Button } from "@/components/ui";
 
 const STEPS = ["pending", "confirmed", "processing", "shipped", "delivered"];
 const LABELS: Record<string, string> = {
@@ -72,17 +73,17 @@ export default function TrackOrderPage() {
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="mb-1 block text-xs font-bold text-neutral-600">Order Reference *</label>
-            <input value={ref} onChange={(e) => setRef(e.target.value)} placeholder="RIF-2026XXXXX-XXXXX" className="w-full rounded-xl border border-neutral-200 px-4 py-2.5 text-sm outline-none focus:border-red-700" />
+            <input value={ref} onChange={(e) => setRef(e.target.value)} placeholder="RIF-2026XXXXX-XXXXX" className="w-full rounded-xl border border-neutral-200 px-4 py-3 text-base outline-none focus:border-brand" />
           </div>
           <div>
             <label className="mb-1 block text-xs font-bold text-neutral-600">Phone Number *</label>
-            <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="01XXXXXXXXX" inputMode="tel" className="w-full rounded-xl border border-neutral-200 px-4 py-2.5 text-sm outline-none focus:border-red-700" />
+            <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="01XXXXXXXXX" inputMode="tel" className="w-full rounded-xl border border-neutral-200 px-4 py-3 text-base outline-none focus:border-brand" />
           </div>
         </div>
         {error && <p className="mt-3 rounded-xl bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-700">{error}</p>}
-        <button type="submit" disabled={loading} className="mt-4 w-full rounded-xl bg-neutral-900 py-3 text-sm font-extrabold text-white hover:bg-red-700 disabled:opacity-60">
+        <Button variant="dark" type="submit" disabled={loading} className="mt-4 w-full">
           {loading ? "Tracking…" : "Track Order"}
-        </button>
+        </Button>
       </form>
 
       {order && (
@@ -103,12 +104,12 @@ export default function TrackOrderPage() {
                 {STEPS.map((s, i) => (
                   <div key={s} className="flex flex-1 items-center last:flex-none">
                     <div className="flex flex-col items-center">
-                      <span className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold ${i <= stepIdx ? "bg-red-700 text-white" : "bg-neutral-200 text-neutral-500"}`}>
+                      <span className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold ${i <= stepIdx ? "bg-brand text-white" : "bg-neutral-200 text-neutral-500"}`}>
                         {i < stepIdx ? "✓" : i + 1}
                       </span>
                       <span className="mt-1 hidden text-[10px] font-bold uppercase sm:block">{LABELS[s]}</span>
                     </div>
-                    {i < STEPS.length - 1 && <div className={`mx-1 mb-0 h-1 flex-1 rounded sm:mb-5 ${i < stepIdx ? "bg-red-700" : "bg-neutral-200"}`} />}
+                    {i < STEPS.length - 1 && <div className={`mx-1 mb-0 h-1 flex-1 rounded sm:mb-5 ${i < stepIdx ? "bg-brand" : "bg-neutral-200"}`} />}
                   </div>
                 ))}
               </div>
@@ -125,7 +126,7 @@ export default function TrackOrderPage() {
             <div className="flex justify-between border-t border-neutral-100 pt-2 text-neutral-600"><span>Subtotal</span><span>{formatPrice(order.subtotal)}</span></div>
             {order.discount > 0 && <div className="flex justify-between text-emerald-700"><span>Discount</span><span>−{formatPrice(order.discount)}</span></div>}
             <div className="flex justify-between text-neutral-600"><span>Delivery</span><span>{formatPrice(order.deliveryFee)}</span></div>
-            <div className="flex justify-between text-base font-extrabold"><span>Total</span><span className="text-red-700">{formatPrice(order.total)}</span></div>
+            <div className="flex justify-between text-base font-extrabold"><span>Total</span><span className="text-brand">{formatPrice(order.total)}</span></div>
             <p className="pt-1 text-xs text-neutral-500">Payment: {order.paymentMethod} • Status: {order.paymentStatus.replace(/_/g, " ")} • District: {order.district}</p>
           </div>
         </div>

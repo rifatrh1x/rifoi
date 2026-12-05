@@ -3,6 +3,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import ProductCard, { CardProduct } from "@/components/ProductCard";
+import Reveal from "@/components/Reveal";
 import { EmptyState, LoadingState, SkeletonCard } from "@/components/ui";
 import { formatPrice } from "@/lib/utils";
 
@@ -85,15 +86,15 @@ function ShopInner() {
         <div className="space-y-1">
           <button
             onClick={() => setParam({ category: null })}
-            className={`block w-full rounded-lg px-3 py-2 text-left text-sm ${!category ? "bg-neutral-900 font-bold text-white" : "hover:bg-neutral-100"}`}
+            className={`flex min-h-11 w-full items-center rounded-lg px-3 text-left text-sm ${!category ? "bg-neutral-900 font-bold text-white" : "hover:bg-neutral-100"}`}
           >
             All Categories
           </button>
-          {cats.map((c) => (
+          {cats.filter((c) => c.productCount > 0 || category === c.slug).map((c) => (
             <button
               key={c.id}
               onClick={() => setParam({ category: c.slug })}
-              className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm ${category === c.slug ? "bg-neutral-900 font-bold text-white" : "hover:bg-neutral-100"}`}
+              className={`flex min-h-11 w-full items-center justify-between rounded-lg px-3 text-left text-sm ${category === c.slug ? "bg-neutral-900 font-bold text-white" : "hover:bg-neutral-100"}`}
             >
               <span>{c.name}</span>
               <span className="text-xs opacity-60">({c.productCount})</span>
@@ -112,7 +113,7 @@ function ShopInner() {
             defaultValue={min}
             key={`min-${min}`}
             onBlur={(e) => setParam({ min: e.target.value || null })}
-            className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm outline-none focus:border-red-700"
+            className="w-full rounded-lg border border-neutral-200 px-3 py-3 text-base outline-none focus:border-brand"
             aria-label="Minimum price"
           />
           <span className="text-neutral-400">–</span>
@@ -123,7 +124,7 @@ function ShopInner() {
             defaultValue={max}
             key={`max-${max}`}
             onBlur={(e) => setParam({ max: e.target.value || null })}
-            className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm outline-none focus:border-red-700"
+            className="w-full rounded-lg border border-neutral-200 px-3 py-3 text-base outline-none focus:border-brand"
             aria-label="Maximum price"
           />
         </div>
@@ -137,7 +138,7 @@ function ShopInner() {
               <button
                 key={s}
                 onClick={() => setParam({ size: size === s ? null : s })}
-                className={`rounded-lg border px-3 py-1.5 text-sm font-semibold ${size === s ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-200 bg-white hover:border-neutral-400"}`}
+                className={`flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold ${size === s ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-200 bg-white hover:border-neutral-400"}`}
               >
                 {s}
               </button>
@@ -154,7 +155,7 @@ function ShopInner() {
               <button
                 key={c}
                 onClick={() => setParam({ color: color === c ? null : c })}
-                className={`rounded-lg border px-3 py-1.5 text-sm font-semibold ${color === c ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-200 bg-white hover:border-neutral-400"}`}
+                className={`flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold ${color === c ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-200 bg-white hover:border-neutral-400"}`}
               >
                 {c}
               </button>
@@ -171,7 +172,7 @@ function ShopInner() {
               <button
                 key={b}
                 onClick={() => setParam({ brand: brand === b ? null : b })}
-                className={`block w-full rounded-lg px-3 py-1.5 text-left text-sm ${brand === b ? "bg-neutral-100 font-bold" : "hover:bg-neutral-50"}`}
+                className={`flex min-h-11 w-full items-center rounded-lg px-3 text-left text-sm ${brand === b ? "bg-neutral-100 font-bold" : "hover:bg-neutral-50"}`}
               >
                 {b}
               </button>
@@ -187,7 +188,7 @@ function ShopInner() {
             type="checkbox"
             checked={availability === "in_stock"}
             onChange={(e) => setParam({ availability: e.target.checked ? "in_stock" : null })}
-            className="h-4 w-4 accent-red-700"
+            className="h-5 w-5 accent-brand"
           />
           In stock only
         </label>
@@ -196,7 +197,7 @@ function ShopInner() {
       {hasFilters && (
         <button
           onClick={() => router.push("/shop")}
-          className="w-full rounded-xl border border-red-200 bg-red-50 py-2.5 text-sm font-bold text-red-700 transition hover:bg-red-100"
+          className="flex min-h-12 w-full items-center justify-center rounded-full border border-red-200 bg-red-50 text-sm font-bold text-red-700 transition hover:bg-red-100"
         >
           Reset All Filters
         </button>
@@ -218,7 +219,7 @@ function ShopInner() {
       <div className="mb-5 flex items-center gap-3">
         <button
           onClick={() => setShowFilters(!showFilters)}
-          className="flex items-center gap-2 rounded-xl border border-neutral-200 bg-white px-4 py-2.5 text-sm font-bold lg:hidden"
+          className="flex min-h-11 items-center gap-2 rounded-full border border-neutral-200 bg-white px-4 text-sm font-bold lg:hidden"
         >
           <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 6h16M7 12h10M10 18h4" strokeLinecap="round" /></svg>
           Filters
@@ -229,7 +230,7 @@ function ShopInner() {
             id="sort"
             value={sort}
             onChange={(e) => setParam({ sort: e.target.value })}
-            className="rounded-xl border border-neutral-200 bg-white px-3 py-2.5 text-sm font-semibold outline-none focus:border-red-700"
+            className="min-h-11 rounded-xl border border-neutral-200 bg-white px-3 text-base font-semibold outline-none focus:border-brand"
           >
             <option value="newest">Newest</option>
             <option value="price-asc">Price: Low to High</option>
@@ -247,10 +248,10 @@ function ShopInner() {
         {showFilters && (
           <div className="fixed inset-0 z-50 lg:hidden">
             <div className="absolute inset-0 bg-black/40" onClick={() => setShowFilters(false)} />
-            <div className="absolute bottom-0 left-0 right-0 max-h-[85vh] overflow-y-auto rounded-t-3xl bg-white p-6">
+            <div className="animate-slide-up absolute bottom-0 left-0 right-0 max-h-[85vh] overflow-y-auto rounded-t-3xl bg-white p-6">
               <div className="mb-4 flex items-center justify-between">
                 <h3 className="font-display text-lg font-bold">Filters</h3>
-                <button onClick={() => setShowFilters(false)} className="rounded-lg bg-neutral-100 px-4 py-2 text-sm font-bold">Done</button>
+                <button onClick={() => setShowFilters(false)} className="flex min-h-11 items-center rounded-full bg-neutral-100 px-5 text-sm font-bold">Done</button>
               </div>
               {filterPanel}
             </div>
@@ -274,8 +275,10 @@ function ShopInner() {
           ) : (
             <>
               <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
-                {products.map((p) => (
-                  <ProductCard key={p.id} product={p} />
+                {products.map((p, i) => (
+                  <Reveal key={p.id} delay={(i % 6) * 60} className="h-full">
+                    <ProductCard product={p} />
+                  </Reveal>
                 ))}
               </div>
               {totalPages > 1 && (
@@ -283,7 +286,7 @@ function ShopInner() {
                   <button
                     disabled={page <= 1}
                     onClick={() => setParam({ page: String(page - 1) })}
-                    className="rounded-xl border border-neutral-200 bg-white px-4 py-2 text-sm font-bold disabled:opacity-40"
+                    className="flex min-h-11 min-w-11 items-center justify-center rounded-full border border-neutral-200 bg-white px-4 text-sm font-bold disabled:opacity-40"
                   >
                     ← Prev
                   </button>
@@ -293,7 +296,7 @@ function ShopInner() {
                   <button
                     disabled={page >= totalPages}
                     onClick={() => setParam({ page: String(page + 1) })}
-                    className="rounded-xl border border-neutral-200 bg-white px-4 py-2 text-sm font-bold disabled:opacity-40"
+                    className="flex min-h-11 min-w-11 items-center justify-center rounded-full border border-neutral-200 bg-white px-4 text-sm font-bold disabled:opacity-40"
                   >
                     Next →
                   </button>
