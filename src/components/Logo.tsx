@@ -40,32 +40,34 @@ export default function Logo({
 }) {
   const { config } = useConfig();
   const uploaded = config?.logoUrl?.trim();
-  const markSize = compact ? 36 : 42;
   return (
-    <Link href="/" className="flex items-center gap-2.5" aria-label="RIFOI home">
+    <Link href="/" className="flex shrink-0 items-center gap-2 sm:gap-2.5" aria-label="RIFOI home">
       {uploaded ? (
         // Owner-uploaded official logo (uploaded via Admin → Settings)
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={uploaded}
           alt="RIFOI logo"
-          className={compact ? "h-9 w-auto object-contain" : "h-10 w-auto object-contain md:h-11"}
+          className={compact ? "h-9 w-auto object-contain" : "h-9 w-auto object-contain md:h-11"}
         />
       ) : (
         <>
-          {/* Default brand logo (/public/logo.png) */}
+          {/* Default brand logo (/public/logo.png) — compact mark on small screens */}
           <Image
             src="/logo.png"
             alt="RIFOI logo"
             width={500}
             height={500}
             priority
-            className="w-auto object-contain"
-            style={{ height: markSize }}
+            className={
+              compact
+                ? "h-9 w-9 shrink-0 object-contain"
+                : "h-9 w-9 shrink-0 object-contain md:h-[42px] md:w-[42px]"
+            }
           />
           <span className="flex flex-col leading-none">
             <span
-              className={`font-display text-[22px] font-extrabold tracking-[0.18em] md:text-2xl ${
+              className={`whitespace-nowrap font-display text-lg font-extrabold tracking-[0.12em] sm:text-[22px] sm:tracking-[0.18em] md:text-2xl ${
                 light ? "text-white" : "text-neutral-900"
               }`}
             >

@@ -69,7 +69,7 @@ export const DEFAULT_SETTINGS: SiteConfig = {
   heroSubtitle: "For your needs Rifoi — shop fashion, electronics, watches & more with fast delivery across Bangladesh.",
   heroCtaText: "Shop Now",
   heroCtaLink: "/shop",
-  heroImage: "",
+  heroImage: "/hero-banner.jpg",
   newsletterEnabled: "true",
   metaTitle: "RIFOI — For your needs Rifoi | Online Shopping in Bangladesh",
   metaDescription:

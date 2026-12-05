@@ -76,127 +76,101 @@ export default async function HomePage() {
   const hasSales = bestSellers.some((p) => p.soldCount > 0);
   const totalPublished = allRecent.length;
   const hero = heroBanners[0];
+  const heroSrc = hero?.imageUrl || settings.heroImage;
 
   return (
     <div>
-      {/* HERO */}
-      <section className="relative overflow-hidden bg-neutral-950 text-white">
-        <div className="absolute inset-0 opacity-20">
-          <div className="absolute -left-24 -top-24 h-96 w-96 rounded-full bg-brand blur-3xl" />
-          <div className="absolute -bottom-32 right-0 h-96 w-96 rounded-full bg-brand-dark blur-3xl" />
+      {/* HERO — light, banner-led (photo right on desktop, image block on mobile) */}
+      <section className="relative overflow-hidden bg-gradient-to-b from-[#f6efe3] via-[#faf7f2] to-[#faf7f2]">
+        <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+          <div className="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-brand/10 blur-3xl" />
+          <div className="absolute -left-32 bottom-0 h-72 w-72 rounded-full bg-brand/5 blur-3xl" />
         </div>
-        {settings.heroImage || hero?.imageUrl ? (
-          isOptimizable(hero?.imageUrl || settings.heroImage) ? (
-            <Image
-              src={hero?.imageUrl || settings.heroImage}
-              alt="RIFOI featured collection"
-              fill
-              priority
-              sizes="100vw"
-              className="object-cover opacity-30"
-            />
-          ) : (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={hero?.imageUrl || settings.heroImage}
-              alt="RIFOI featured collection"
-              className="absolute inset-0 h-full w-full object-cover opacity-30"
-            />
-          )
-        ) : null}
-        <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-14 md:grid-cols-2 md:items-center md:py-24">
+        <div className="relative mx-auto grid max-w-7xl gap-8 px-4 py-10 md:grid-cols-2 md:items-center md:gap-12 md:py-20">
+          {/* Mobile banner visual — a real image block above the headline */}
+          <div className="animate-fade-up md:hidden">
+            {heroSrc ? (
+              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-3xl shadow-xl ring-1 ring-black/5">
+                {isOptimizable(heroSrc) ? (
+                  <Image src={heroSrc} alt="RIFOI featured collection" fill priority sizes="100vw" className="object-cover object-right" />
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={heroSrc} alt="RIFOI featured collection" className="h-full w-full object-cover object-right" />
+                )}
+              </div>
+            ) : (
+              <div className="flex items-center gap-4 rounded-3xl bg-white p-5 shadow-lg ring-1 ring-black/5">
+                <Image src="/logo.png" alt="RIFOI logo" width={500} height={500} className="h-20 w-20 shrink-0 object-contain" />
+                <div>
+                  <p className="font-display text-xl font-extrabold tracking-[0.18em] text-neutral-900">RIFOI</p>
+                  <p className="mt-0.5 text-xs text-neutral-500">For your needs Rifoi</p>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Copy */}
           <div className="animate-fade-up">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-red-200 ring-1 ring-white/20">
-              <span className="h-2 w-2 rounded-full bg-red-500" />
+            <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-brand-dark shadow-sm ring-1 ring-neutral-200">
+              <span className="h-2 w-2 rounded-full bg-brand" />
               Trusted online shop in Bangladesh
             </span>
-            <h1 className="mt-5 font-display text-4xl font-extrabold leading-tight md:text-6xl">
+            <h1 className="mt-5 font-display text-4xl font-extrabold leading-tight text-neutral-900 md:text-6xl">
               {hero?.title || settings.heroTitle}
             </h1>
-            <p className="mt-4 max-w-lg text-base leading-relaxed text-neutral-300 md:text-lg">
+            <p className="mt-4 max-w-lg text-base leading-relaxed text-neutral-600 md:text-lg">
               {hero?.subtitle || settings.heroSubtitle}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href={hero?.ctaLink || settings.heroCtaLink || "/shop"} className={buttonClass("primary")}>
                 {hero?.ctaText || settings.heroCtaText || "Shop Now"}
               </Link>
-              <a
-                href={waUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-12 items-center justify-center rounded-full bg-white/10 px-6 text-sm font-semibold text-white ring-1 ring-white/25 transition hover:bg-white/20"
-              >
+              <a href={waUrl} target="_blank" rel="noopener noreferrer" className={buttonClass("outline")}>
                 WhatsApp Us
               </a>
             </div>
-            <div className="mt-8 flex flex-wrap gap-6 text-sm text-neutral-300">
-              <span className="flex items-center gap-2">✓ Cash on Delivery</span>
-              <span className="flex items-center gap-2">✓ bKash / Nagad / Rocket</span>
-              <span className="flex items-center gap-2">✓ All over Bangladesh</span>
-            </div>
-          </div>
-          <div className="hidden md:block animate-fade-up-1">
-            <div className="relative mx-auto max-w-md">
-              <div className="overflow-hidden rounded-3xl border border-white/15 bg-white/5 p-2 shadow-2xl backdrop-blur">
-                {settings.heroImage || hero?.imageUrl ? (
-                  isOptimizable(hero?.imageUrl || settings.heroImage) ? (
-                    <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl">
-                      <Image src={hero?.imageUrl || settings.heroImage} alt="RIFOI hero" fill sizes="(max-width: 768px) 100vw, 40vw" className="object-cover" />
-                    </div>
-                  ) : (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={hero?.imageUrl || settings.heroImage} alt="RIFOI hero" className="aspect-[4/5] w-full rounded-2xl object-cover" />
-                  )
-                ) : (
-                  <div className="flex aspect-[4/5] w-full flex-col items-center justify-center rounded-2xl bg-gradient-to-br from-red-800 via-neutral-900 to-neutral-950 p-8 text-center">
-                    <Image src="/logo.png" alt="RIFOI logo" width={500} height={500} className="h-28 w-28 rounded-full bg-white/95 object-contain p-1.5" />
-                    <p className="mt-6 font-display text-3xl font-extrabold tracking-[0.2em]">RIFOI</p>
-                    <p className="mt-2 text-sm text-neutral-300">For your needs Rifoi</p>
-                    <p className="mt-6 max-w-xs text-xs leading-relaxed text-neutral-400">
-                      Quality fashion, electronics & essentials — delivered across Bangladesh with cash on delivery.
-                    </p>
-                  </div>
-                )}
-              </div>
-              <div className="absolute -bottom-5 -left-5 rounded-2xl bg-white px-5 py-4 text-neutral-900 shadow-xl">
-                <p className="text-2xl font-extrabold text-brand">৳</p>
-                <p className="text-xs font-semibold text-neutral-500">Fair prices in BDT</p>
-              </div>
-              <div className="absolute -right-4 -top-5 rounded-2xl bg-white px-5 py-4 text-neutral-900 shadow-xl">
-                <p className="text-2xl font-extrabold">COD</p>
-                <p className="text-xs font-semibold text-neutral-500">Pay on delivery</p>
-              </div>
+            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-neutral-700">
+              <span className="flex items-center gap-2">
+                <span className="font-bold text-brand">✓</span> Cash on Delivery
+              </span>
+              <span className="flex items-center gap-2">
+                <span className="font-bold text-brand">✓</span> bKash / Nagad / Rocket
+              </span>
+              <span className="flex items-center gap-2">
+                <span className="font-bold text-brand">✓</span> All over Bangladesh
+              </span>
             </div>
           </div>
 
-          {/* Mobile hero visual (phones get a visual too, not just text) */}
-          <div className="animate-fade-up-1 md:hidden">
-            {settings.heroImage || hero?.imageUrl ? (
-              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-3xl border border-white/15 shadow-2xl">
-                {isOptimizable(hero?.imageUrl || settings.heroImage) ? (
-                  <Image src={hero?.imageUrl || settings.heroImage} alt="RIFOI hero" fill priority sizes="100vw" className="object-cover" />
-                ) : (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={hero?.imageUrl || settings.heroImage} alt="RIFOI hero" className="h-full w-full object-cover" />
-                )}
-              </div>
-            ) : (
-              <div className="flex items-center gap-4 rounded-3xl border border-white/15 bg-white/5 p-5 backdrop-blur">
-                <Image src="/logo.png" alt="RIFOI logo" width={500} height={500} className="h-20 w-20 shrink-0 rounded-full bg-white/95 object-contain p-1" />
-                <div>
-                  <p className="font-display text-xl font-extrabold tracking-[0.18em]">RIFOI</p>
-                  <p className="mt-0.5 text-xs text-neutral-300">For your needs Rifoi</p>
+          {/* Desktop banner panel */}
+          <div className="hidden animate-fade-up-1 md:block">
+            <div className="relative mx-auto max-w-lg">
+              {heroSrc ? (
+                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-3xl shadow-2xl ring-1 ring-black/5">
+                  {isOptimizable(heroSrc) ? (
+                    <Image src={heroSrc} alt="RIFOI featured collection" fill priority sizes="(max-width: 1024px) 50vw, 40vw" className="object-cover object-right" />
+                  ) : (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={heroSrc} alt="RIFOI featured collection" className="h-full w-full object-cover object-right" />
+                  )}
                 </div>
+              ) : (
+                <div className="flex aspect-[4/3] w-full flex-col items-center justify-center rounded-3xl bg-gradient-to-br from-red-800 via-neutral-900 to-neutral-950 p-8 text-center text-white shadow-2xl">
+                  <Image src="/logo.png" alt="RIFOI logo" width={500} height={500} className="h-28 w-28 rounded-full bg-white/95 object-contain p-1.5" />
+                  <p className="mt-6 font-display text-3xl font-extrabold tracking-[0.2em]">RIFOI</p>
+                  <p className="mt-2 text-sm text-neutral-300">For your needs Rifoi</p>
+                  <p className="mt-6 max-w-xs text-xs leading-relaxed text-neutral-400">
+                    Quality fashion, electronics & essentials — delivered across Bangladesh with cash on delivery.
+                  </p>
+                </div>
+              )}
+              <div className="absolute -bottom-5 -left-5 rounded-2xl bg-white px-5 py-4 text-neutral-900 shadow-xl ring-1 ring-black/5">
+                <p className="text-2xl font-extrabold text-brand">৳</p>
+                <p className="text-xs font-semibold text-neutral-500">Fair prices in BDT</p>
               </div>
-            )}
-            <div className="mt-3 grid grid-cols-2 gap-3">
-              <div className="rounded-2xl bg-white px-4 py-3 text-neutral-900 shadow-lg">
-                <p className="text-lg font-extrabold leading-tight">COD</p>
-                <p className="text-[11px] font-semibold text-neutral-500">Pay on delivery</p>
-              </div>
-              <div className="rounded-2xl bg-white px-4 py-3 text-neutral-900 shadow-lg">
-                <p className="text-lg font-extrabold leading-tight text-brand">৳ Fair prices</p>
-                <p className="text-[11px] font-semibold text-neutral-500">Transparent BDT pricing</p>
+              <div className="absolute -right-4 -top-5 rounded-2xl bg-white px-5 py-4 text-neutral-900 shadow-xl ring-1 ring-black/5">
+                <p className="text-2xl font-extrabold">COD</p>
+                <p className="text-xs font-semibold text-neutral-500">Pay on delivery</p>
               </div>
             </div>
           </div>

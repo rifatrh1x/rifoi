@@ -65,7 +65,7 @@ export default function Header() {
       ) : null}
 
       <div className="border-b border-neutral-200/70 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 md:gap-6">
+        <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-3 sm:gap-3 md:gap-6">
           {/* Mobile menu button */}
           <button
             className="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-neutral-700 hover:bg-neutral-100 lg:hidden"
@@ -80,7 +80,7 @@ export default function Header() {
           <Logo />
 
           {/* Desktop search */}
-          <form onSubmit={submitSearch} className="mx-auto hidden max-w-xl flex-1 md:flex" role="search">
+          <form onSubmit={submitSearch} className="mx-auto hidden min-w-0 max-w-xl flex-1 md:flex" role="search">
             <div className="flex w-full overflow-hidden rounded-full border border-neutral-200 bg-neutral-50 focus-within:border-brand focus-within:bg-white focus-within:ring-2 focus-within:ring-brand-light">
               <input
                 value={q}
@@ -95,7 +95,7 @@ export default function Header() {
             </div>
           </form>
 
-          <div className="ml-auto flex items-center gap-1 md:ml-0 md:gap-2">
+          <div className="ml-auto flex shrink-0 items-center gap-1 md:ml-0 md:gap-2">
             <button
               className="flex min-h-11 min-w-11 items-center justify-center rounded-full text-neutral-700 hover:bg-neutral-100 md:hidden"
               onClick={() => setMobileSearch(!mobileSearch)}
@@ -114,19 +114,35 @@ export default function Header() {
                 </span>
               )}
             </Link>
+            {/* Mobile cart: compact icon button (the pill below would crowd the logo row under sm) */}
             <Link
               href="/cart"
-              className={buttonClass("dark", "relative")}
+              className="relative flex min-h-11 min-w-11 items-center justify-center rounded-full bg-ink text-white transition hover:bg-neutral-800 sm:hidden"
               aria-label="Shopping cart"
             >
               <Icon d="M3 4h2l2.4 12.2A1 1 0 0 0 8.4 17H18a1 1 0 0 0 1-0.8L21 8H6M10 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM18 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2z" />
-              <span className="hidden sm:inline">Cart</span>
               {count > 0 && (
-                <span className={`flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1 text-[11px] font-bold text-neutral-900 ${badgePop ? "animate-badge-pop" : ""}`}>
+                <span className={`absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold text-white ${badgePop ? "animate-badge-pop" : ""}`}>
                   {count}
                 </span>
               )}
             </Link>
+            {/* sm and up: cart pill */}
+            <span className="hidden sm:contents">
+              <Link
+                href="/cart"
+                className={buttonClass("dark", "relative")}
+                aria-label="Shopping cart"
+              >
+                <Icon d="M3 4h2l2.4 12.2A1 1 0 0 0 8.4 17H18a1 1 0 0 0 1-0.8L21 8H6M10 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM18 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2z" />
+                <span className="hidden sm:inline">Cart</span>
+                {count > 0 && (
+                  <span className={`flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1 text-[11px] font-bold text-neutral-900 ${badgePop ? "animate-badge-pop" : ""}`}>
+                    {count}
+                  </span>
+                )}
+              </Link>
+            </span>
           </div>
         </div>
 
