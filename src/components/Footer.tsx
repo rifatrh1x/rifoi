@@ -3,19 +3,20 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Logo from "./Logo";
+import { Button } from "./ui";
 import { useConfig, useToast } from "@/lib/store";
 
 export default function Footer() {
   const { config } = useConfig();
   const { push } = useToast();
-  const [cats, setCats] = useState<{ id: string; name: string; slug: string }[]>([]);
+  const [cats, setCats] = useState<{ id: string; name: string; slug: string; productCount: number }[]>([]);
   const [email, setEmail] = useState("");
   const [subLoading, setSubLoading] = useState(false);
 
   useEffect(() => {
     fetch("/api/categories")
       .then((r) => r.json())
-      .then((d) => setCats((d.categories || []).slice(0, 6)))
+      .then((d) => setCats((d.categories || []).filter((c: { productCount?: number }) => (c.productCount ?? 0) > 0).slice(0, 6)))
       .catch(() => {});
   }, []);
 
@@ -53,23 +54,19 @@ export default function Footer() {
               <h3 className="font-display text-lg font-bold text-white">Get offers & new arrivals</h3>
               <p className="mt-1 text-sm text-neutral-400">Join the RIFOI newsletter. No spam, unsubscribe anytime.</p>
             </div>
-            <form onSubmit={subscribe} className="flex w-full max-w-md overflow-hidden rounded-full bg-white/10 ring-1 ring-white/15 focus-within:ring-red-500">
+            <form onSubmit={subscribe} className="flex w-full max-w-md overflow-hidden rounded-full bg-white/10 ring-1 ring-white/15 focus-within:ring-brand">
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Your email address"
-                className="w-full bg-transparent px-5 py-3 text-sm text-white placeholder:text-neutral-500 outline-none"
+                className="w-full bg-transparent px-5 py-3 text-base text-white placeholder:text-neutral-500 outline-none"
                 aria-label="Email address"
               />
-              <button
-                type="submit"
-                disabled={subLoading}
-                className="shrink-0 bg-red-700 px-6 text-sm font-bold text-white transition hover:bg-red-600 disabled:opacity-60"
-              >
+              <Button type="submit" disabled={subLoading} className="shrink-0 shadow-none">
                 {subLoading ? "…" : "Subscribe"}
-              </button>
+              </Button>
             </form>
           </div>
         </div>
@@ -86,7 +83,7 @@ export default function Footer() {
               href={fb}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 transition hover:bg-[#1877F2]"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 transition hover:bg-[#1877F2]"
               aria-label="Follow RIFOI on Facebook"
             >
               <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5V11H8.5v3H11v7h2.5z" /></svg>
@@ -95,7 +92,7 @@ export default function Footer() {
               href={wa}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 transition hover:bg-[#25D366]"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 transition hover:bg-[#25D366]"
               aria-label="Chat with RIFOI on WhatsApp"
             >
               <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.7-1.2A9 9 0 1 0 12 3zm0 16.5a7.5 7.5 0 0 1-3.8-1l-.3-.2-2.8.7.7-2.7-.2-.3A7.5 7.5 0 1 1 12 19.5zm4.1-5.6c-.2-.1-1.3-.6-1.5-.7-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6.1 6.1 0 0 1-3-2.6c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.7-1.6c-.2-.4-.3-.4-.5-.4h-.5c-.2 0-.5.2-.7.6-.2.4-.9 2.2-.9 4.2 0 2 1.5 4 1.7 4.3.2.3 2.9 4.6 7.1 6.2 1 .4 1.7.6 2.3.8.9.3 1.8.3 2.5.2.8-.1 2.3-1 2.7-1.9.3-.9.3-1.7.2-1.9-.1-.1-.3-.2-.5-.3z" /></svg>

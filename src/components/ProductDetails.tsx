@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useCart, useConfig, useToast, useWishlist } from "@/lib/store";
 import { formatPrice, whatsappEnquiryUrl } from "@/lib/utils";
 import { ProductImage } from "./ProductCard";
+import { Button, buttonClass } from "./ui";
 
 export type DetailProduct = {
   id: string;
@@ -58,6 +59,8 @@ export default function ProductDetails({ product }: { product: DetailProduct }) 
   const [selModel, setSelModel] = useState<string | null>(null);
   const [qty, setQty] = useState(1);
   const [tab, setTab] = useState<"desc" | "specs" | "care" | "shipping">("desc");
+  const [zoomed, setZoomed] = useState(false);
+  const [added, setAdded] = useState(false);
 
   const wished = has(product.slug);
 
@@ -127,6 +130,8 @@ export default function ProductDetails({ product }: { product: DetailProduct }) 
       },
       qty
     );
+    setAdded(true);
+    setTimeout(() => setAdded(false), 1400);
   };
 
   const handleBuyNow = () => {
@@ -181,13 +186,19 @@ export default function ProductDetails({ product }: { product: DetailProduct }) 
   const mainImage = product.images[activeImg]?.url || product.images[0]?.url || null;
 
   return (
+    <>
     <div className="grid gap-8 lg:grid-cols-2">
       {/* Gallery */}
       <div>
-        <div className="zoom-container relative aspect-square overflow-hidden rounded-2xl border border-neutral-200/80 bg-white">
-          <ProductImage src={mainImage} alt={product.name} className="h-full w-full" />
+        <div
+          className={`zoom-container relative aspect-square overflow-hidden rounded-2xl border border-neutral-200/80 bg-white ${zoomed ? "zoomed" : ""}`}
+          onClick={() => setZoomed((z) => !z)}
+          role="button"
+          aria-label={zoomed ? "Zoom out" : "Zoom in"}
+        >
+          <ProductImage src={mainImage} alt={product.name} className="h-full w-full" sizes="(max-width: 1024px) 100vw, 50vw" />
           {product.discountPercent > 0 && (
-            <span className="absolute left-4 top-4 rounded-full bg-red-700 px-3 py-1 text-xs font-bold text-white">
+            <span className="absolute left-4 top-4 rounded-full bg-brand px-3 py-1 text-xs font-bold text-white">
               -{product.discountPercent}% OFF
             </span>
           )}
@@ -197,17 +208,17 @@ export default function ProductDetails({ product }: { product: DetailProduct }) 
             {product.images.map((img, i) => (
               <button
                 key={img.id}
-                onClick={() => setActiveImg(i)}
-                className={`h-20 w-20 shrink-0 overflow-hidden rounded-xl border-2 bg-white ${i === activeImg ? "border-red-700" : "border-transparent ring-1 ring-neutral-200"}`}
+                onClick={() => { setActiveImg(i); setZoomed(false); }}
+                className={`relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border-2 bg-white ${i === activeImg ? "border-brand" : "border-transparent ring-1 ring-neutral-200"}`}
                 aria-label={`View image ${i + 1}`}
               >
-                <ProductImage src={img.url} alt={`${product.name} ${i + 1}`} className="h-full w-full" />
+                <ProductImage src={img.url} alt={`${product.name} ${i + 1}`} className="h-full w-full" sizes="80px" />
               </button>
             ))}
           </div>
         )}
         {product.videoUrl && (
-          <a href={product.videoUrl} target="_blank" rel="noopener noreferrer" className="mt-3 block rounded-xl bg-neutral-900 px-4 py-2.5 text-center text-sm font-bold text-white hover:bg-red-700">
+          <a href={product.videoUrl} target="_blank" rel="noopener noreferrer" className={buttonClass("dark", "mt-3 w-full")}>
             ▶ Watch Product Video
           </a>
         )}
@@ -216,7 +227,7 @@ export default function ProductDetails({ product }: { product: DetailProduct }) 
       {/* Info */}
       <div>
         {product.category && (
-          <Link href={`/shop?category=${product.category.slug}`} className="text-xs font-bold uppercase tracking-wider text-red-700 hover:underline">
+          <Link href={`/shop?category=${product.category.slug}`} className="text-xs font-bold uppercase tracking-wider text-brand hover:underline">
             {product.category.name}
           </Link>
         )}
@@ -241,7 +252,7 @@ export default function ProductDetails({ product }: { product: DetailProduct }) 
         {/* Variant selectors */}
         {product.sizes.length > 0 && (
           <div className="mt-5">
-            <p className="mb-2 text-sm font-bold">Size: {selSize && <span className="text-red-700">{selSize}</span>}</p>
+            <p className="mb-2 text-sm font-bold">Size: {selSize && <span className="text-brand">{selSize}</span>}</p>
             <div className="flex flex-wrap gap-2">
               {product.sizes.map((s) => (
                 <button
@@ -257,7 +268,7 @@ export default function ProductDetails({ product }: { product: DetailProduct }) 
         )}
         {product.colors.length > 0 && (
           <div className="mt-4">
-            <p className="mb-2 text-sm font-bold">Color: {selColor && <span className="text-red-700">{selColor}</span>}</p>
+            <p className="mb-2 text-sm font-bold">Color: {selColor && <span className="text-brand">{selColor}</span>}</p>
             <div className="flex flex-wrap gap-2">
               {product.colors.map((c) => (
                 <button
@@ -273,7 +284,7 @@ export default function ProductDetails({ product }: { product: DetailProduct }) 
         )}
         {product.models.length > 0 && (
           <div className="mt-4">
-            <p className="mb-2 text-sm font-bold">Model: {selModel && <span className="text-red-700">{selModel}</span>}</p>
+            <p className="mb-2 text-sm font-bold">Model: {selModel && <span className="text-brand">{selModel}</span>}</p>
             <div className="flex flex-wrap gap-2">
               {product.models.map((m) => (
                 <button
@@ -297,7 +308,7 @@ export default function ProductDetails({ product }: { product: DetailProduct }) 
           </div>
           <button
             onClick={() => toggle(product.slug)}
-            className={`flex h-12 w-12 items-center justify-center rounded-xl border ${wished ? "border-red-700 bg-red-50 text-red-700" : "border-neutral-200 bg-white text-neutral-500"}`}
+            className={`flex h-12 w-12 items-center justify-center rounded-xl border ${wished ? "border-brand bg-brand-light text-brand" : "border-neutral-200 bg-white text-neutral-500"}`}
             aria-label="Toggle wishlist"
           >
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill={wished ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2">
@@ -307,27 +318,19 @@ export default function ProductDetails({ product }: { product: DetailProduct }) 
         </div>
 
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
-          <button
-            onClick={handleAdd}
-            disabled={isOut}
-            className="rounded-xl border-2 border-neutral-900 bg-white py-3.5 text-sm font-extrabold text-neutral-900 transition hover:bg-neutral-900 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            Add to Cart
-          </button>
-          <button
-            onClick={handleBuyNow}
-            disabled={isOut}
-            className="rounded-xl bg-red-700 py-3.5 text-sm font-extrabold text-white transition hover:bg-red-600 disabled:cursor-not-allowed disabled:opacity-40"
-          >
+          <Button variant="dark" onClick={handleAdd} disabled={isOut} className="w-full">
+            {added ? "✓ Added" : "Add to Cart"}
+          </Button>
+          <Button variant="primary" onClick={handleBuyNow} disabled={isOut} className="w-full">
             Buy Now
-          </button>
+          </Button>
         </div>
 
         <a
           href={waUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-3 flex items-center justify-center gap-2 rounded-xl bg-[#25D366] py-3.5 text-sm font-extrabold text-white transition hover:brightness-95"
+          className={buttonClass("whatsapp", "mt-3 w-full")}
         >
           Enquire on WhatsApp
         </a>
@@ -335,9 +338,9 @@ export default function ProductDetails({ product }: { product: DetailProduct }) 
         {/* Share */}
         <div className="mt-5 flex items-center gap-2 border-t border-neutral-200 pt-5">
           <span className="text-sm font-semibold text-neutral-500">Share:</span>
-          <button onClick={() => share("facebook")} className="rounded-lg bg-[#1877F2] px-4 py-2 text-xs font-bold text-white">Facebook</button>
-          <button onClick={() => share("whatsapp")} className="rounded-lg bg-[#25D366] px-4 py-2 text-xs font-bold text-white">WhatsApp</button>
-          <button onClick={() => share("copy")} className="rounded-lg bg-neutral-200 px-4 py-2 text-xs font-bold text-neutral-700">Copy Link</button>
+          <button onClick={() => share("facebook")} className="flex min-h-11 items-center rounded-full bg-[#1877F2] px-4 text-xs font-bold text-white">Facebook</button>
+          <button onClick={() => share("whatsapp")} className="flex min-h-11 items-center rounded-full bg-[#25D366] px-4 text-xs font-bold text-white">WhatsApp</button>
+          <button onClick={() => share("copy")} className="flex min-h-11 items-center rounded-full bg-neutral-200 px-4 text-xs font-bold text-neutral-700">Copy Link</button>
         </div>
 
         {/* Shipping / return quick info */}
@@ -348,5 +351,25 @@ export default function ProductDetails({ product }: { product: DetailProduct }) 
         </div>
       </div>
     </div>
+
+    {/* Mobile sticky buy bar — same handlers/state as the main buttons */}
+    <div
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-neutral-200 bg-white/95 px-4 py-3 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] backdrop-blur lg:hidden"
+      style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
+    >
+      <div className="flex items-center gap-3">
+        <div className="shrink-0">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-neutral-500">Price</p>
+          <p className="text-base font-extrabold leading-tight text-neutral-900">{formatPrice(unitPrice)}</p>
+        </div>
+        <Button variant="dark" onClick={handleAdd} disabled={isOut} className="flex-1">
+          {added ? "✓ Added" : "Add to Cart"}
+        </Button>
+        <Button variant="primary" onClick={handleBuyNow} disabled={isOut} className="flex-1">
+          Buy Now
+        </Button>
+      </div>
+    </div>
+    </>
   );
 }

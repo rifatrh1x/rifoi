@@ -32,7 +32,7 @@ const SETTINGS = {
   facebookUrl: "https://www.facebook.com/share/18MBugQQsA/",
   supportPhone: "01312812139",
   supportEmail: "rifathosen24x@gmail.com",
-  storeAddress: "Dhaka, Bangladesh (update from Admin → Settings)",
+  storeAddress: "Dhaka, Bangladesh",
   deliveryDhaka: "60",
   deliveryOutside: "120",
   freeShippingThreshold: "0",

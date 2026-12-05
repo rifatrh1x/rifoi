@@ -1,10 +1,22 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCart, useWishlist } from "@/lib/store";
 import { formatPrice } from "@/lib/utils";
+import { Button } from "./ui";
+
+/** next/image can only optimize hosts allowed in next.config.ts (Vercel Blob + local). */
+export function isOptimizable(src: string): boolean {
+  if (src.startsWith("/")) return true;
+  try {
+    return new URL(src).hostname.endsWith(".public.blob.vercel-storage.com");
+  } catch {
+    return false;
+  }
+}
 
 export type CardProduct = {
   id: string;
@@ -24,10 +36,12 @@ export function ProductImage({
   src,
   alt,
   className = "",
+  sizes = "(max-width: 768px) 50vw, 33vw",
 }: {
   src: string | null;
   alt: string;
   className?: string;
+  sizes?: string;
 }) {
   const [err, setErr] = useState(false);
   if (!src || err) {
@@ -44,6 +58,20 @@ export function ProductImage({
       </div>
     );
   }
+  if (isOptimizable(src)) {
+    // Responsive, optimized image — parent must be positioned (relative).
+    return (
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        sizes={sizes}
+        onError={() => setErr(true)}
+        className={`object-cover ${className}`}
+      />
+    );
+  }
+  // Unknown external host — serve as-is rather than break the image.
   // eslint-disable-next-line @next/next/no-img-element
   return <img src={src} alt={alt} loading="lazy" onError={() => setErr(true)} className={`object-cover ${className}`} />;
 }
@@ -53,6 +81,7 @@ export default function ProductCard({ product }: { product: CardProduct }) {
   const { add } = useCart();
   const router = useRouter();
   const [adding, setAdding] = useState(false);
+  const [added, setAdded] = useState(false);
   const wished = has(product.slug);
   const outOfStock = product.availabilityStatus === "out_of_stock";
   const discount = product.discountPercent ?? 0;
@@ -78,6 +107,8 @@ export default function ProductCard({ product }: { product: CardProduct }) {
         variantLabel: null,
         unitPrice: d.product.effectivePrice,
       });
+      setAdded(true);
+      setTimeout(() => setAdded(false), 1400);
     } catch {
       router.push(`/product/${product.slug}`);
     } finally {
@@ -86,14 +117,14 @@ export default function ProductCard({ product }: { product: CardProduct }) {
   };
 
   return (
-    <div className="group relative flex flex-col overflow-hidden rounded-2xl border border-neutral-200/80 bg-white transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-neutral-900/10">
+    <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-neutral-200/80 bg-white transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-neutral-900/10 motion-reduce:transition-none motion-reduce:hover:-translate-y-0">
       <Link href={`/product/${product.slug}`} className="relative block aspect-square overflow-hidden bg-neutral-100">
         <div className="h-full w-full transition duration-500 group-hover:scale-105">
           <ProductImage src={product.image} alt={product.name} className="h-full w-full" />
         </div>
         <div className="absolute left-3 top-3 flex flex-col gap-1.5">
           {discount > 0 && (
-            <span className="rounded-full bg-red-700 px-2.5 py-1 text-[11px] font-bold text-white">-{discount}%</span>
+            <span className="rounded-full bg-brand px-2.5 py-1 text-[11px] font-bold text-white">-{discount}%</span>
           )}
           {product.isNewArrival && (
             <span className="rounded-full bg-neutral-900 px-2.5 py-1 text-[11px] font-bold text-white">New</span>
@@ -109,18 +140,18 @@ export default function ProductCard({ product }: { product: CardProduct }) {
             toggle(product.slug);
           }}
           aria-label={wished ? "Remove from wishlist" : "Add to wishlist"}
-          className={`absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full shadow-md transition ${
-            wished ? "bg-red-700 text-white" : "bg-white/95 text-neutral-600 hover:text-red-700"
+          className={`absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full shadow-md transition ${
+            wished ? "bg-brand text-white" : "bg-white/95 text-neutral-600 hover:text-brand"
           }`}
         >
-          <svg viewBox="0 0 24 24" className="h-4.5 w-4.5 h-[18px] w-[18px]" fill={wished ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2">
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill={wished ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2">
             <path d="M12 20.5C7 16.5 3 13.3 3 9.3 3 6.4 5.2 4.5 7.7 4.5c1.7 0 3.3.9 4.3 2.4 1-1.5 2.6-2.4 4.3-2.4 2.5 0 4.7 1.9 4.7 4.8 0 4-4 7.2-9 11.2z" />
           </svg>
         </button>
       </Link>
 
       <div className="flex flex-1 flex-col p-4">
-        <Link href={`/product/${product.slug}`} className="clamp-2 min-h-10 text-sm font-semibold leading-snug text-neutral-900 hover:text-red-700">
+        <Link href={`/product/${product.slug}`} className="clamp-2 min-h-10 text-sm font-semibold leading-snug text-neutral-900 hover:text-brand">
           {product.name}
         </Link>
         {(product.soldCount ?? 0) > 0 && (
@@ -134,17 +165,14 @@ export default function ProductCard({ product }: { product: CardProduct }) {
             <span className="text-xs text-neutral-400 line-through">{formatPrice(product.regularPrice)}</span>
           )}
         </div>
-        <button
+        <Button
+          variant="dark"
           onClick={quickAdd}
           disabled={adding || outOfStock}
-          className={`mt-3 w-full rounded-xl py-2.5 text-sm font-bold transition ${
-            outOfStock
-              ? "cursor-not-allowed bg-neutral-100 text-neutral-400"
-              : "bg-neutral-900 text-white hover:bg-red-700"
-          } disabled:opacity-70`}
+          className="mt-3 w-full"
         >
-          {outOfStock ? "Out of Stock" : adding ? "Adding…" : "Add to Cart"}
-        </button>
+          {outOfStock ? "Out of Stock" : adding ? "Adding…" : added ? "✓ Added" : "Add to Cart"}
+        </Button>
       </div>
     </div>
   );

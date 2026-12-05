@@ -1,4 +1,45 @@
 import Link from "next/link";
+import type { ButtonHTMLAttributes, ReactNode } from "react";
+
+/* ------------------------------------------------------------------ */
+/* Unified button system — ONE shape for every storefront CTA:        */
+/* rounded-full, min-height 48px, brand tokens, consistent hover.     */
+/* ------------------------------------------------------------------ */
+
+export type ButtonVariant = "primary" | "dark" | "outline" | "whatsapp";
+
+const BUTTON_BASE =
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60";
+
+const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
+  primary:
+    "bg-brand text-white shadow-md shadow-brand/25 hover:bg-brand-dark hover:shadow-lg hover:shadow-brand/35 active:scale-[0.98]",
+  dark: "bg-ink text-white shadow-sm hover:bg-neutral-800 active:scale-[0.98]",
+  outline:
+    "border-2 border-ink bg-white text-ink hover:bg-ink hover:text-white active:scale-[0.98]",
+  whatsapp: "bg-[#25D366] text-white shadow-sm hover:brightness-95 active:scale-[0.98]",
+};
+
+/** Class string for elements that must stay a Link/<a> but look like a Button. */
+export function buttonClass(variant: ButtonVariant = "primary", extra = ""): string {
+  return `${BUTTON_BASE} ${BUTTON_VARIANTS[variant]} ${extra}`.trim();
+}
+
+export function Button({
+  variant = "primary",
+  className = "",
+  children,
+  ...props
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: ButtonVariant;
+  children: ReactNode;
+}) {
+  return (
+    <button className={buttonClass(variant, className)} {...props}>
+      {children}
+    </button>
+  );
+}
 
 export function Spinner({ className = "h-8 w-8" }: { className?: string }) {
   return (
@@ -39,10 +80,7 @@ export function EmptyState({
       <h3 className="mt-4 font-display text-lg font-bold text-neutral-900">{title}</h3>
       <p className="mt-1 max-w-sm text-sm text-neutral-500">{message}</p>
       {actionHref && (
-        <Link
-          href={actionHref}
-          className="mt-5 rounded-xl bg-neutral-900 px-6 py-2.5 text-sm font-bold text-white transition hover:bg-red-700"
-        >
+        <Link href={actionHref} className={buttonClass("dark", "mt-5")}>
           {actionText || "Continue Shopping"}
         </Link>
       )}

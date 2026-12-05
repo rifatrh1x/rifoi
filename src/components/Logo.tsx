@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useConfig } from "@/lib/store";
 
@@ -39,6 +40,7 @@ export default function Logo({
 }) {
   const { config } = useConfig();
   const uploaded = config?.logoUrl?.trim();
+  const markSize = compact ? 36 : 42;
   return (
     <Link href="/" className="flex items-center gap-2.5" aria-label="RIFOI home">
       {uploaded ? (
@@ -50,23 +52,36 @@ export default function Logo({
           className={compact ? "h-9 w-auto object-contain" : "h-10 w-auto object-contain md:h-11"}
         />
       ) : (
-        <LogoMark size={compact ? 36 : 42} />
-      )}
-      {!uploaded && (
-        <span className="flex flex-col leading-none">
-          <span
-            className={`font-display text-[22px] font-extrabold tracking-[0.18em] md:text-2xl ${
-              light ? "text-white" : "text-neutral-900"
-            }`}
-          >
-            RIFOI
-          </span>
-          {!compact && (
-            <span className={`mt-1 text-[10px] font-medium tracking-wide ${light ? "text-neutral-300" : "text-neutral-500"}`}>
-              For your needs Rifoi
+        <>
+          {/* Default brand logo (/public/logo.png) */}
+          <Image
+            src="/logo.png"
+            alt="RIFOI logo"
+            width={500}
+            height={500}
+            priority
+            className="w-auto object-contain"
+            style={{ height: markSize }}
+          />
+          <span className="flex flex-col leading-none">
+            <span
+              className={`font-display text-[22px] font-extrabold tracking-[0.18em] md:text-2xl ${
+                light ? "text-white" : "text-neutral-900"
+              }`}
+            >
+              RIFOI
             </span>
-          )}
-        </span>
+            {!compact && (
+              <span
+                className={`mt-1 hidden text-[10px] font-medium tracking-wide sm:block ${
+                  light ? "text-neutral-300" : "text-neutral-500"
+                }`}
+              >
+                For your needs Rifoi
+              </span>
+            )}
+          </span>
+        </>
       )}
     </Link>
   );
