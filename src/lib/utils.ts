@@ -11,6 +11,21 @@ export function formatPrice(amount: number): string {
   return `৳${n.toLocaleString("en-BD")}`;
 }
 
+/**
+ * Whether next/image can optimize this src: local paths and Vercel Blob
+ * hosts allowed in next.config.ts. Lives in this server-safe module (NOT in
+ * a "use client" component file) so Server Components may call it directly.
+ */
+export function isOptimizable(src: string | null | undefined): boolean {
+  if (!src) return false;
+  if (src.startsWith("/")) return true;
+  try {
+    return new URL(src).hostname.endsWith(".public.blob.vercel-storage.com");
+  } catch {
+    return false;
+  }
+}
+
 export function slugify(text: string): string {
   return text
     .toLowerCase()

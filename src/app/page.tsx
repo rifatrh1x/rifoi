@@ -4,7 +4,8 @@ import { db } from "@/db";
 import { banners, categories, productImages, products } from "@/db/schema";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { getSiteSettings } from "@/lib/settings";
-import ProductCard, { isOptimizable } from "@/components/ProductCard";
+import ProductCard from "@/components/ProductCard";
+import { isOptimizable } from "@/lib/utils";
 import Reveal from "@/components/Reveal";
 import { SectionHeader, EmptyState, buttonClass } from "@/components/ui";
 

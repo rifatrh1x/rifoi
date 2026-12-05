@@ -5,18 +5,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCart, useWishlist } from "@/lib/store";
-import { formatPrice } from "@/lib/utils";
+import { formatPrice, isOptimizable } from "@/lib/utils";
 import { Button } from "./ui";
-
-/** next/image can only optimize hosts allowed in next.config.ts (Vercel Blob + local). */
-export function isOptimizable(src: string): boolean {
-  if (src.startsWith("/")) return true;
-  try {
-    return new URL(src).hostname.endsWith(".public.blob.vercel-storage.com");
-  } catch {
-    return false;
-  }
-}
 
 export type CardProduct = {
   id: string;
