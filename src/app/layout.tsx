@@ -26,13 +26,13 @@ export const metadata: Metadata = {
     template: "%s | RIFOI",
   },
   description:
-    "RIFOI is your trusted online shop in Bangladesh. Fashion, electronics, watches, shoes & more with cash on delivery.",
-  keywords: ["RIFOI", "online shopping Bangladesh", "fashion", "electronics", "cash on delivery", "bKash shopping"],
+    "RIFOI is your trusted online shop in Bangladesh. Fashion, footwear, clothing & everyday essentials with cash on delivery.",
+  keywords: ["RIFOI", "online shopping Bangladesh", "fashion", "clothing", "cash on delivery", "bKash shopping"],
   openGraph: {
     type: "website",
     siteName: "RIFOI",
     title: "RIFOI — For your needs Rifoi",
-    description: "Quality fashion, electronics, watches & essentials delivered across Bangladesh.",
+    description: "Quality fashion, clothing, footwear & essentials delivered across Bangladesh.",
   },
   robots: { index: true, follow: true },
 };

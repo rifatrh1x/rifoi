@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { db } from "@/db";
-import { banners, categories, productImages, products } from "@/db/schema";
+import { banners, categories, productImages, products, productVariants } from "@/db/schema";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { getSiteSettings } from "@/lib/settings";
 import ProductCard from "@/components/ProductCard";
@@ -22,22 +22,29 @@ async function withImages(rows: ProdRow[]) {
   for (const im of imgs) {
     if (!firstById[im.productId]) firstById[im.productId] = im.imageUrl;
   }
-  return { firstById };
+  const vRows = ids.length
+    ? await db.selectDistinct({ productId: productVariants.productId }).from(productVariants).where(inArray(productVariants.productId, ids))
+    : [];
+  const variantIds = new Set(vRows.map((v) => v.productId));
+  return { firstById, variantIds };
 }
 
-function toCard(p: ProdRow, firstById: Record<string, string>) {
+function toCard(p: ProdRow, firstById: Record<string, string>, variantIds: Set<string> = new Set()) {
   return {
     id: p.id,
     name: p.name,
     slug: p.slug,
     regularPrice: p.regularPrice,
     salePrice: p.salePrice,
+    effectivePrice: p.salePrice ?? p.regularPrice,
     discountPercent:
       p.salePrice && p.salePrice < p.regularPrice
         ? Math.round(((p.regularPrice - p.salePrice) / p.regularPrice) * 100)
         : 0,
     image: firstById[p.id] || null,
     availabilityStatus: p.availabilityStatus,
+    stockQuantity: p.stockQuantity,
+    hasVariants: variantIds.has(p.id),
     isNewArrival: p.isNewArrival,
     soldCount: p.soldCount,
   };
@@ -72,7 +79,7 @@ export default async function HomePage() {
   ]);
 
   const allProds = [...new Map([...newArrivals, ...featured, ...bestSellers, ...allRecent].map((p) => [p.id, p])).values()];
-  const { firstById } = await withImages(allProds);
+  const { firstById, variantIds } = await withImages(allProds);
   const hasSales = bestSellers.some((p) => p.soldCount > 0);
   const totalPublished = allRecent.length;
   const hero = heroBanners[0];
@@ -160,7 +167,7 @@ export default async function HomePage() {
                   <p className="mt-6 font-display text-3xl font-extrabold tracking-[0.2em]">RIFOI</p>
                   <p className="mt-2 text-sm text-neutral-300">For your needs Rifoi</p>
                   <p className="mt-6 max-w-xs text-xs leading-relaxed text-neutral-400">
-                    Quality fashion, electronics & essentials — delivered across Bangladesh with cash on delivery.
+                    Quality fashion & everyday essentials — delivered across Bangladesh with cash on delivery.
                   </p>
                 </div>
               )}
@@ -230,7 +237,7 @@ export default async function HomePage() {
                   </div>
                   <div className="p-3 text-center">
                     <p className="truncate text-sm font-bold text-neutral-900 group-hover:text-brand">{c.name}</p>
-                    <p className="text-xs text-neutral-500">{countMap[c.id]} items</p>
+                    <p className="text-xs text-neutral-500">{countMap[c.id]} item{countMap[c.id] === 1 ? "" : "s"}</p>
                   </div>
                 </Link>
               </Reveal>
@@ -251,7 +258,7 @@ export default async function HomePage() {
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
             {newArrivals.map((p, i) => (
               <Reveal key={p.id} delay={(i % 4) * 70} className="h-full">
-                <ProductCard product={toCard(p, firstById)} />
+                <ProductCard product={toCard(p, firstById, variantIds)} priority={i < 4} />
               </Reveal>
             ))}
           </div>
@@ -295,7 +302,7 @@ export default async function HomePage() {
             <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
               {bestSellers.map((p, i) => (
                 <Reveal key={p.id} delay={(i % 4) * 70} className="h-full">
-                  <ProductCard product={toCard(p, firstById)} />
+                  <ProductCard product={toCard(p, firstById, variantIds)} />
                 </Reveal>
               ))}
             </div>
@@ -310,7 +317,7 @@ export default async function HomePage() {
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
             {featured.map((p, i) => (
               <Reveal key={p.id} delay={(i % 4) * 70} className="h-full">
-                <ProductCard product={toCard(p, firstById)} />
+                <ProductCard product={toCard(p, firstById, variantIds)} />
               </Reveal>
             ))}
           </div>
@@ -351,7 +358,7 @@ export default async function HomePage() {
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
             {allRecent.map((p, i) => (
               <Reveal key={p.id} delay={(i % 4) * 70} className="h-full">
-                <ProductCard product={toCard(p, firstById)} />
+                <ProductCard product={toCard(p, firstById, variantIds)} priority={i < 4} />
               </Reveal>
             ))}
           </div>
@@ -390,8 +397,8 @@ export default async function HomePage() {
           <div className="rounded-3xl bg-neutral-950 p-8 text-white md:p-10">
             <h2 className="font-display text-2xl font-extrabold">About RIFOI</h2>
             <p className="mt-3 text-sm leading-relaxed text-neutral-300">
-              RIFOI is a premium online shopping destination in Bangladesh. From fashion and footwear to watches,
-              electronics and everyday essentials — we bring quality products to your doorstep with cash on delivery
+              RIFOI is a premium online shopping destination in Bangladesh. From fashion to everyday
+              essentials — we bring quality products to your doorstep with cash on delivery
               and friendly customer care.
             </p>
             <Link href="/about" className="mt-5 inline-flex min-h-12 items-center justify-center rounded-full bg-white px-6 text-sm font-semibold text-neutral-900 transition hover:bg-brand-light">

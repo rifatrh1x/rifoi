@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "RIFOI — For your needs Rifoi",
     short_name: "RIFOI",
     description:
-      "RIFOI is your trusted online shop in Bangladesh. Fashion, electronics, watches, shoes & more with cash on delivery.",
+      "RIFOI is your trusted online shop in Bangladesh. Fashion, footwear, clothing & everyday essentials with cash on delivery.",
     start_url: "/",
     display: "standalone",
     background_color: "#141210",
