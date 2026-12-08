@@ -24,10 +24,28 @@ export async function GET() {
       })
       .from(products)
       .where(eq(products.status, "published"));
+    // Brand data has inconsistent casing ("RIFOI" vs "Rifoi"). Collapse to
+    // one entry per brand, case-insensitively, preferring a mixed-case
+    // spelling as the canonical display form. Filtering in /api/products
+    // already matches brands with ILIKE, so the canonical value still
+    // matches every casing variant in the data.
+    const brandByKey = new Map<string, string>();
+    for (const b of brands.map((x) => x.brand).filter(Boolean) as string[]) {
+      const name = b.trim();
+      if (!name) continue;
+      const key = name.toLowerCase();
+      const existing = brandByKey.get(key);
+      if (!existing) {
+        brandByKey.set(key, name);
+      } else {
+        const isMixed = (s: string) => /[a-z]/.test(s) && /[A-Z]/.test(s);
+        if (!isMixed(existing) && isMixed(name)) brandByKey.set(key, name);
+      }
+    }
     return NextResponse.json({
       sizes: sizes.map((s) => s.size).filter(Boolean),
       colors: colors.map((c) => c.color).filter(Boolean),
-      brands: brands.map((b) => b.brand).filter(Boolean),
+      brands: [...brandByKey.values()].sort((a, b) => a.localeCompare(b)),
       priceRange: { min: Number(range?.min || 0), max: Number(range?.max || 10000) },
     });
   } catch (e) {
