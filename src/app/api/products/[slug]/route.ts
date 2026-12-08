@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { categories, productImages, products, productVariants } from "@/db/schema";
-import { and, asc, desc, eq, ne, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, ne, sql } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
 
@@ -64,7 +64,7 @@ export async function GET(
               .from(productImages)
               .where(
                 and(
-                  sql`${productImages.productId} = ANY(${relIds})`,
+                  inArray(productImages.productId, relIds),
                   eq(productImages.isMain, true)
                 )
               )
