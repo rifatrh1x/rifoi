@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/db";
 import { categories, productImages, products, productVariants } from "@/db/schema";
-import { and, asc, desc, eq, ne } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, ne } from "drizzle-orm";
 import ProductDetails from "@/components/ProductDetails";
 import ProductCard from "@/components/ProductCard";
 import { SectionHeader } from "@/components/ui";
@@ -29,7 +29,10 @@ async function getProduct(slug: string) {
     const c = await db.select().from(categories).where(eq(categories.id, p.categoryId)).limit(1);
     if (c.length) category = { id: c[0].id, name: c[0].name, slug: c[0].slug };
   }
-  let related: { id: string; name: string; slug: string; regularPrice: number; salePrice: number | null; image: string | null }[] = [];
+  let related: {
+    id: string; name: string; slug: string; regularPrice: number; salePrice: number | null;
+    image: string | null; availabilityStatus: string; stockQuantity: number; hasVariants: boolean;
+  }[] = [];
   if (p.categoryId) {
     const rel = await db
       .select()
@@ -37,6 +40,14 @@ async function getProduct(slug: string) {
       .where(and(eq(products.status, "published"), eq(products.categoryId, p.categoryId), ne(products.id, p.id)))
       .orderBy(desc(products.soldCount))
       .limit(4);
+    const relIds = rel.map((r) => r.id);
+    const relVariantRows = relIds.length
+      ? await db
+          .selectDistinct({ productId: productVariants.productId })
+          .from(productVariants)
+          .where(inArray(productVariants.productId, relIds))
+      : [];
+    const relVariantIds = new Set(relVariantRows.map((v) => v.productId));
     for (const r of rel) {
       const ri = await db
         .select()
@@ -51,6 +62,9 @@ async function getProduct(slug: string) {
         regularPrice: r.regularPrice,
         salePrice: r.salePrice,
         image: ri[0]?.imageUrl || null,
+        availabilityStatus: r.availabilityStatus,
+        stockQuantity: r.stockQuantity,
+        hasVariants: relVariantIds.has(r.id),
       });
     }
   }
@@ -234,6 +248,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                       ? Math.round(((r.regularPrice - r.salePrice) / r.regularPrice) * 100)
                       : 0,
                   image: r.image,
+                  effectivePrice: r.salePrice ?? r.regularPrice,
+                  availabilityStatus: r.availabilityStatus,
+                  stockQuantity: r.stockQuantity,
+                  hasVariants: r.hasVariants,
                 }}
               />
             ))}
