@@ -171,8 +171,8 @@ function ShopInner() {
             {filters.brands.map((b) => (
               <button
                 key={b}
-                onClick={() => setParam({ brand: brand === b ? null : b })}
-                className={`flex min-h-11 w-full items-center rounded-lg px-3 text-left text-sm ${brand === b ? "bg-neutral-100 font-bold" : "hover:bg-neutral-50"}`}
+                onClick={() => setParam({ brand: brand.toLowerCase() === b.toLowerCase() ? null : b })}
+                className={`flex min-h-11 w-full items-center rounded-lg px-3 text-left text-sm ${brand.toLowerCase() === b.toLowerCase() ? "bg-neutral-100 font-bold" : "hover:bg-neutral-50"}`}
               >
                 {b}
               </button>
@@ -277,7 +277,7 @@ function ShopInner() {
               <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
                 {products.map((p, i) => (
                   <Reveal key={p.id} delay={(i % 6) * 60} className="h-full">
-                    <ProductCard product={p} />
+                    <ProductCard product={p} priority={i < 4} />
                   </Reveal>
                 ))}
               </div>
