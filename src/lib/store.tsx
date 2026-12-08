@@ -120,6 +120,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [config, setConfig] = useState<SiteConfigPublic | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const toastId = useRef(0);
+  // Last cart payload this tab wrote to — or adopted from — localStorage.
+  // Used to keep tabs in sync without echo loops (see effects below).
+  const cartRawRef = useRef<string | null>(null);
+  // Same bookkeeping for the wishlist payload.
+  const wishRawRef = useRef<string | null>(null);
 
   const push = useCallback((message: string, kind: Toast["kind"] = "info") => {
     const id = ++toastId.current;
@@ -130,11 +135,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     try {
       const raw = localStorage.getItem("rifoi_cart");
+      cartRawRef.current = raw;
       if (raw) setItems(JSON.parse(raw));
     } catch {}
     setCartLoaded(true);
     try {
       const raw = localStorage.getItem("rifoi_wishlist");
+      wishRawRef.current = raw;
       if (raw) setSlugs(JSON.parse(raw));
     } catch {}
     setWishLoaded(true);
@@ -146,21 +153,99 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       .catch(() => {});
   }, []);
 
+  // Persist the cart — but skip the write when the current state is exactly
+  // what we just adopted from another tab, so tabs never echo each other.
   useEffect(() => {
-    if (cartLoaded) {
-      try {
-        localStorage.setItem("rifoi_cart", JSON.stringify(items));
-      } catch {}
-    }
+    if (!cartLoaded) return;
+    const raw = JSON.stringify(items);
+    if (raw === cartRawRef.current) return;
+    cartRawRef.current = raw;
+    try {
+      localStorage.setItem("rifoi_cart", raw);
+    } catch {}
   }, [items, cartLoaded]);
 
+  // Cross-tab sync: adopt cart changes made in other tabs (via the `storage`
+  // event) and re-read storage whenever this tab regains focus/visibility.
+  // Without this, a stale tab kept its old in-memory cart and its next write
+  // silently resurrected items another tab had removed.
   useEffect(() => {
-    if (wishLoaded) {
+    if (!cartLoaded) return;
+    const adopt = (raw: string | null) => {
+      if (raw === cartRawRef.current) return;
+      cartRawRef.current = raw;
       try {
-        localStorage.setItem("rifoi_wishlist", JSON.stringify(slugs));
+        setItems(raw ? (JSON.parse(raw) as CartItem[]) : []);
       } catch {}
-    }
+    };
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === "rifoi_cart") adopt(e.newValue);
+    };
+    const onWake = () => {
+      try {
+        adopt(localStorage.getItem("rifoi_cart"));
+      } catch {}
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") onWake();
+    };
+    window.addEventListener("storage", onStorage);
+    window.addEventListener("focus", onWake);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("focus", onWake);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [cartLoaded]);
+
+  // Persist the wishlist — but skip the write when the current state is
+  // exactly what we just adopted from another tab, so tabs never echo
+  // each other.
+  useEffect(() => {
+    if (!wishLoaded) return;
+    const raw = JSON.stringify(slugs);
+    if (raw === wishRawRef.current) return;
+    wishRawRef.current = raw;
+    try {
+      localStorage.setItem("rifoi_wishlist", raw);
+    } catch {}
   }, [slugs, wishLoaded]);
+
+  // Cross-tab sync: adopt wishlist changes made in other tabs (via the
+  // `storage` event) and re-read storage whenever this tab regains
+  // focus/visibility. Without this, a stale tab kept its old in-memory
+  // wishlist and its next write silently resurrected items another tab
+  // had removed.
+  useEffect(() => {
+    if (!wishLoaded) return;
+    const adopt = (raw: string | null) => {
+      if (raw === wishRawRef.current) return;
+      wishRawRef.current = raw;
+      try {
+        setSlugs(raw ? (JSON.parse(raw) as string[]) : []);
+      } catch {}
+    };
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === "rifoi_wishlist") adopt(e.newValue);
+    };
+    const onWake = () => {
+      try {
+        adopt(localStorage.getItem("rifoi_wishlist"));
+      } catch {}
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") onWake();
+    };
+    window.addEventListener("storage", onStorage);
+    window.addEventListener("focus", onWake);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("focus", onWake);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [wishLoaded]);
 
   const add = useCallback(
     (item: Omit<CartItem, "qty">, qty = 1) => {

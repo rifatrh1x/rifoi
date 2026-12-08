@@ -66,14 +66,14 @@ export const DEFAULT_SETTINGS: SiteConfig = {
     "Pay in cash when you receive your order. Please keep the exact amount ready.",
   logoUrl: "",
   heroTitle: "Premium Quality, Everyday Essentials",
-  heroSubtitle: "For your needs Rifoi — shop fashion, electronics, watches & more with fast delivery across Bangladesh.",
+  heroSubtitle: "For your needs Rifoi — shop fashion, footwear & everyday essentials with fast delivery across Bangladesh.",
   heroCtaText: "Shop Now",
   heroCtaLink: "/shop",
   heroImage: "/hero-banner.jpg",
   newsletterEnabled: "true",
   metaTitle: "RIFOI — For your needs Rifoi | Online Shopping in Bangladesh",
   metaDescription:
-    "RIFOI is your trusted online shop in Bangladesh. Fashion, electronics, watches, shoes & more with cash on delivery.",
+    "RIFOI is your trusted online shop in Bangladesh. Fashion, footwear, clothing & everyday essentials with cash on delivery.",
 };
 
 const cache: { data: SiteConfig | null; at: number } = { data: null, at: 0 };
