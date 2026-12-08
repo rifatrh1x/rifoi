@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { categories, productImages, products, productVariants } from "@/db/schema";
 import { and, asc, desc, eq, gte, ilike, inArray, lte, or, sql } from "drizzle-orm";
+import { effectiveStockQuantity } from "@/lib/stock";
 
 export const dynamic = "force-dynamic";
 
@@ -93,7 +94,7 @@ export async function GET(req: NextRequest) {
     const ids = rows.map((r) => r.id);
     let imagesByProduct: Record<string, { imageUrl: string; alt: string | null }[]> = {};
     let categoryNames: Record<string, string> = {};
-    const variantProductIds = new Set<string>();
+    const variantsByProduct: Record<string, { stockQuantity: number; isAvailable: boolean }[]> = {};
     if (ids.length) {
       const imgs = await db
         .select()
@@ -104,11 +105,20 @@ export async function GET(req: NextRequest) {
         if (!imagesByProduct[img.productId]) imagesByProduct[img.productId] = [];
         imagesByProduct[img.productId].push({ imageUrl: img.imageUrl, alt: img.alt });
       }
+      // One grouped fetch of variant stock for the whole page of products —
+      // cards need the EFFECTIVE stock (see @/lib/stock), not just hasVariants.
       const vRows = await db
-        .selectDistinct({ productId: productVariants.productId })
+        .select({
+          productId: productVariants.productId,
+          stockQuantity: productVariants.stockQuantity,
+          isAvailable: productVariants.isAvailable,
+        })
         .from(productVariants)
         .where(inArray(productVariants.productId, ids));
-      for (const v of vRows) variantProductIds.add(v.productId);
+      for (const v of vRows) {
+        if (!variantsByProduct[v.productId]) variantsByProduct[v.productId] = [];
+        variantsByProduct[v.productId].push({ stockQuantity: v.stockQuantity, isAvailable: v.isAvailable });
+      }
       const cats = await db.select().from(categories);
       for (const c of cats) categoryNames[c.id] = c.name;
     }
@@ -126,9 +136,9 @@ export async function GET(req: NextRequest) {
         p.salePrice && p.salePrice < p.regularPrice
           ? Math.round(((p.regularPrice - p.salePrice) / p.regularPrice) * 100)
           : 0,
-      stockQuantity: p.stockQuantity,
+      stockQuantity: effectiveStockQuantity(p.stockQuantity, variantsByProduct[p.id] || []),
       availabilityStatus: p.availabilityStatus,
-      hasVariants: variantProductIds.has(p.id),
+      hasVariants: (variantsByProduct[p.id] || []).length > 0,
       isFeatured: p.isFeatured,
       isNewArrival: p.isNewArrival,
       soldCount: p.soldCount,
