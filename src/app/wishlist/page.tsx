@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useWishlist } from "@/lib/store";
+import { effectiveStockQuantity } from "@/lib/stock";
 import ProductCard, { CardProduct } from "@/components/ProductCard";
 import { EmptyState, SkeletonCard } from "@/components/ui";
 
@@ -35,7 +36,7 @@ export default function WishlistPage() {
             discountPercent: p.discountPercent,
             image: p.images?.[0]?.url || null,
             availabilityStatus: p.availabilityStatus,
-            stockQuantity: p.stockQuantity,
+            stockQuantity: effectiveStockQuantity(p.stockQuantity, p.variants || []),
             hasVariants: p.hasVariants,
           });
         }
