@@ -53,10 +53,21 @@ export default function ProductDetails({ product }: { product: DetailProduct }) 
   const { push } = useToast();
   const router = useRouter();
 
+  // Auto-select the first in-stock variant so the page opens ready to buy.
+  // Previously "nothing selected yet" was treated as zero stock, so variant
+  // products (Couple Dress, the hoodie, …) showed "Out of Stock" with the
+  // buy buttons disabled until the shopper happened to pick an option.
+  // "In stock" here means: the variant itself carries stock, or — for
+  // option-only variant rows that carry none — the product-level stock does.
+  const defaultVariant =
+    product.variants.find((v) => v.isAvailable && v.stockQuantity > 0) ||
+    (product.stockQuantity > 0 ? product.variants.find((v) => v.isAvailable) : undefined) ||
+    null;
+
   const [activeImg, setActiveImg] = useState(0);
-  const [selSize, setSelSize] = useState<string | null>(null);
-  const [selColor, setSelColor] = useState<string | null>(null);
-  const [selModel, setSelModel] = useState<string | null>(null);
+  const [selSize, setSelSize] = useState<string | null>(defaultVariant?.size ?? null);
+  const [selColor, setSelColor] = useState<string | null>(defaultVariant?.color ?? null);
+  const [selModel, setSelModel] = useState<string | null>(defaultVariant?.model ?? null);
   const [qty, setQty] = useState(1);
   const [tab, setTab] = useState<"desc" | "specs" | "care" | "shipping">("desc");
   const [zoomed, setZoomed] = useState(false);
@@ -84,10 +95,25 @@ export default function ProductDetails({ product }: { product: DetailProduct }) 
   }, [product, selSize, selColor, selModel]);
 
   const unitPrice = matchedVariant?.priceOverride ?? product.effectivePrice;
-  const availableStock = product.hasVariants
-    ? (matchedVariant ? matchedVariant.stockQuantity : 0)
+  // Stock truth: variant rows only govern stock when they actually carry
+  // stock (sum > 0). Many products have option-only variant rows (sizes /
+  // colors with stockQuantity left at 0) while the real stock lives on the
+  // product itself — in that case the product-level stockQuantity rules.
+  // Before a variant is chosen, availability must reflect the product as a
+  // whole, never 0 just because nothing is selected yet.
+  const variantStockTotal = product.variants
+    .filter((v) => v.isAvailable)
+    .reduce((sum, v) => sum + (v.stockQuantity || 0), 0);
+  const variantsTrackStock = product.hasVariants && variantStockTotal > 0;
+  const availableStock = variantsTrackStock
+    ? matchedVariant
+      ? matchedVariant.stockQuantity
+      : variantStockTotal
     : product.stockQuantity;
-  const isOut = product.availabilityStatus === "out_of_stock" || availableStock <= 0;
+  const isOut =
+    product.availabilityStatus === "out_of_stock" ||
+    availableStock <= 0 ||
+    (variantsTrackStock && !!matchedVariant && !matchedVariant.isAvailable);
   const variantChosen = !product.hasVariants || !!matchedVariant;
 
   const requireSelection = (): boolean => {
@@ -196,7 +222,7 @@ export default function ProductDetails({ product }: { product: DetailProduct }) 
           role="button"
           aria-label={zoomed ? "Zoom out" : "Zoom in"}
         >
-          <ProductImage src={mainImage} alt={product.name} className="h-full w-full" sizes="(max-width: 1024px) 100vw, 50vw" />
+          <ProductImage src={mainImage} alt={product.name} className="h-full w-full" sizes="(max-width: 1024px) 100vw, 50vw" priority />
           {product.discountPercent > 0 && (
             <span className="absolute left-4 top-4 rounded-full bg-brand px-3 py-1 text-xs font-bold text-white">
               -{product.discountPercent}% OFF

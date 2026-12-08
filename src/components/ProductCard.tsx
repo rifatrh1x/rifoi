@@ -18,20 +18,29 @@ export type CardProduct = {
   discountPercent?: number;
   image: string | null;
   availabilityStatus?: string;
+  stockQuantity?: number;
+  hasVariants?: boolean;
   isNewArrival?: boolean;
   soldCount?: number;
 };
+
+// Tiny neutral blur placeholder so product photos fade in over a soft
+// neutral box instead of popping into a blank white frame.
+const BLUR_PLACEHOLDER =
+  "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Crect width='8' height='8' fill='%23e8e4dc'/%3E%3C/svg%3E";
 
 export function ProductImage({
   src,
   alt,
   className = "",
   sizes = "(max-width: 768px) 50vw, 33vw",
+  priority = false,
 }: {
   src: string | null;
   alt: string;
   className?: string;
   sizes?: string;
+  priority?: boolean;
 }) {
   const [err, setErr] = useState(false);
   if (!src || err) {
@@ -56,6 +65,9 @@ export function ProductImage({
         alt={alt}
         fill
         sizes={sizes}
+        priority={priority}
+        placeholder="blur"
+        blurDataURL={BLUR_PLACEHOLDER}
         onError={() => setErr(true)}
         className={`object-cover ${className}`}
       />
@@ -63,54 +75,50 @@ export function ProductImage({
   }
   // Unknown external host — serve as-is rather than break the image.
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} alt={alt} loading="lazy" onError={() => setErr(true)} className={`object-cover ${className}`} />;
+  return <img src={src} alt={alt} loading={priority ? "eager" : "lazy"} onError={() => setErr(true)} className={`bg-neutral-100 object-cover ${className}`} />;
 }
 
-export default function ProductCard({ product }: { product: CardProduct }) {
+export default function ProductCard({ product, priority = false }: { product: CardProduct; priority?: boolean }) {
   const { toggle, has } = useWishlist();
   const { add } = useCart();
   const router = useRouter();
-  const [adding, setAdding] = useState(false);
   const [added, setAdded] = useState(false);
   const wished = has(product.slug);
-  const outOfStock = product.availabilityStatus === "out_of_stock";
+  const outOfStock =
+    product.availabilityStatus === "out_of_stock" ||
+    (typeof product.stockQuantity === "number" && product.stockQuantity <= 0);
   const discount = product.discountPercent ?? 0;
 
-  const quickAdd = async (e: React.MouseEvent) => {
+  // Card data now carries hasVariants from every listing source, so the
+  // button can keep its promise without a detail fetch: products with
+  // required options go to the product page to choose; everything else is
+  // added to the cart right here with feedback.
+  const quickAdd = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     if (outOfStock) return;
-    setAdding(true);
-    try {
-      const res = await fetch(`/api/products/${product.slug}`);
-      const d = await res.json();
-      if (d.product?.hasVariants) {
-        router.push(`/product/${product.slug}`);
-        return;
-      }
-      add({
-        productId: d.product.id,
-        slug: d.product.slug,
-        name: d.product.name,
-        image: d.product.images?.[0]?.url || product.image,
-        variantId: null,
-        variantLabel: null,
-        unitPrice: d.product.effectivePrice,
-      });
-      setAdded(true);
-      setTimeout(() => setAdded(false), 1400);
-    } catch {
+    if (product.hasVariants !== false) {
       router.push(`/product/${product.slug}`);
-    } finally {
-      setAdding(false);
+      return;
     }
+    add({
+      productId: product.id,
+      slug: product.slug,
+      name: product.name,
+      image: product.image,
+      variantId: null,
+      variantLabel: null,
+      unitPrice: product.effectivePrice ?? product.salePrice ?? product.regularPrice,
+    });
+    setAdded(true);
+    setTimeout(() => setAdded(false), 1400);
   };
 
   return (
     <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-neutral-200/80 bg-white transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-neutral-900/10 motion-reduce:transition-none motion-reduce:hover:-translate-y-0">
       <Link href={`/product/${product.slug}`} className="relative block aspect-square overflow-hidden bg-neutral-100">
         <div className="h-full w-full transition duration-500 group-hover:scale-105">
-          <ProductImage src={product.image} alt={product.name} className="h-full w-full" />
+          <ProductImage src={product.image} alt={product.name} className="h-full w-full" priority={priority} />
         </div>
         <div className="absolute left-3 top-3 flex flex-col gap-1.5">
           {discount > 0 && (
@@ -158,10 +166,10 @@ export default function ProductCard({ product }: { product: CardProduct }) {
         <Button
           variant="dark"
           onClick={quickAdd}
-          disabled={adding || outOfStock}
+          disabled={outOfStock}
           className="mt-3 w-full"
         >
-          {outOfStock ? "Out of Stock" : adding ? "Adding…" : added ? "✓ Added" : "Add to Cart"}
+          {outOfStock ? "Out of Stock" : added ? "✓ Added" : "Add to Cart"}
         </Button>
       </div>
     </div>

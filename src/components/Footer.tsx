@@ -76,7 +76,7 @@ export default function Footer() {
         <div>
           <Logo light />
           <p className="mt-4 text-sm leading-relaxed text-neutral-400">
-            For your needs Rifoi — quality fashion, electronics, watches & everyday essentials delivered across Bangladesh.
+            For your needs Rifoi — quality fashion, clothing, footwear & everyday essentials delivered across Bangladesh.
           </p>
           <div className="mt-4 flex gap-3">
             <a
