@@ -31,9 +31,12 @@ export default function WishlistPage() {
             slug: p.slug,
             regularPrice: p.regularPrice,
             salePrice: p.salePrice,
+            effectivePrice: p.effectivePrice,
             discountPercent: p.discountPercent,
             image: p.images?.[0]?.url || null,
             availabilityStatus: p.availabilityStatus,
+            stockQuantity: p.stockQuantity,
+            hasVariants: p.hasVariants,
           });
         }
       }
