@@ -19,18 +19,16 @@ const CATS: { name: string; slug: string; order: number }[] = [
   { name: "Pants and Trousers", slug: "pants-and-trousers", order: 5 },
   { name: "Clothing", slug: "clothing", order: 6 },
   { name: "Shoes and Footwear", slug: "shoes-and-footwear", order: 7 },
-  { name: "Watches", slug: "watches", order: 8 },
-  { name: "Electronics", slug: "electronics", order: 9 },
-  { name: "Accessories", slug: "accessories", order: 10 },
-  { name: "Bags", slug: "bags", order: 11 },
-  { name: "Other Products", slug: "other-products", order: 12 },
+  { name: "Accessories", slug: "accessories", order: 8 },
+  { name: "Bags", slug: "bags", order: 9 },
+  { name: "Other Products", slug: "other-products", order: 10 },
 ];
 
 const PAGES: { slug: string; title: string; content: string }[] = [
   {
     slug: "about",
     title: "About Us",
-    content: `RIFOI — For your needs Rifoi.\n\nRIFOI is a trusted online shopping destination in Bangladesh. We bring you quality fashion, electronics, watches, footwear and everyday essentials at fair prices, with cash on delivery available across the country.\n\nOur promise:\n• Genuine, quality-checked products\n• Fair and transparent pricing in Bangladeshi Taka (BDT)\n• Fast, careful delivery to your doorstep\n• Friendly customer support on WhatsApp: 01312812139\n• Easy returns as per our Return & Refund Policy\n\nThank you for shopping with RIFOI.`,
+    content: `RIFOI — For your needs Rifoi.\n\nRIFOI is a trusted online shopping destination in Bangladesh. We bring you quality fashion, clothing, footwear and everyday essentials at fair prices, with cash on delivery available across the country.\n\nOur promise:\n• Genuine, quality-checked products\n• Fair and transparent pricing in Bangladeshi Taka (BDT)\n• Fast, careful delivery to your doorstep\n• Friendly customer support on WhatsApp: 01312812139\n• Easy returns as per our Return & Refund Policy\n\nThank you for shopping with RIFOI.`,
   },
   {
     slug: "contact",
@@ -149,7 +147,7 @@ export async function seed() {
       {
         title: "Premium Quality, Everyday Essentials",
         subtitle:
-          "For your needs Rifoi — fashion, electronics, watches & more with delivery across Bangladesh.",
+          "For your needs Rifoi — fashion, clothing, footwear & more with delivery across Bangladesh.",
         ctaText: "Shop Now",
         ctaLink: "/shop",
         position: "hero",
