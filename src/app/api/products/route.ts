@@ -93,6 +93,7 @@ export async function GET(req: NextRequest) {
     const ids = rows.map((r) => r.id);
     let imagesByProduct: Record<string, { imageUrl: string; alt: string | null }[]> = {};
     let categoryNames: Record<string, string> = {};
+    const variantProductIds = new Set<string>();
     if (ids.length) {
       const imgs = await db
         .select()
@@ -103,6 +104,11 @@ export async function GET(req: NextRequest) {
         if (!imagesByProduct[img.productId]) imagesByProduct[img.productId] = [];
         imagesByProduct[img.productId].push({ imageUrl: img.imageUrl, alt: img.alt });
       }
+      const vRows = await db
+        .selectDistinct({ productId: productVariants.productId })
+        .from(productVariants)
+        .where(inArray(productVariants.productId, ids));
+      for (const v of vRows) variantProductIds.add(v.productId);
       const cats = await db.select().from(categories);
       for (const c of cats) categoryNames[c.id] = c.name;
     }
@@ -122,6 +128,7 @@ export async function GET(req: NextRequest) {
           : 0,
       stockQuantity: p.stockQuantity,
       availabilityStatus: p.availabilityStatus,
+      hasVariants: variantProductIds.has(p.id),
       isFeatured: p.isFeatured,
       isNewArrival: p.isNewArrival,
       soldCount: p.soldCount,
