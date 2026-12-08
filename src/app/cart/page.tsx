@@ -26,6 +26,12 @@ export default function CartPage() {
 
   const threshold = config?.freeShippingThreshold || 0;
   const progress = threshold > 0 ? Math.min(100, (subtotal / threshold) * 100) : 100;
+  // Delivery facts for the summary note. The free-delivery promise comes
+  // from the Shipping Policy (free over ৳1,500); a threshold configured in
+  // site settings wins when present. Display only — checkout math is untouched.
+  const deliveryDhaka = config?.deliveryDhaka ?? 60;
+  const deliveryOutside = config?.deliveryOutside ?? 120;
+  const freeThreshold = threshold > 0 ? threshold : 1500;
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
@@ -94,6 +100,13 @@ export default function CartPage() {
               <span>Delivery fee</span>
               <span className="font-semibold">Calculated at checkout</span>
             </div>
+            <p className="text-xs leading-relaxed text-neutral-500">
+              {formatPrice(deliveryDhaka)} inside Dhaka • {formatPrice(deliveryOutside)} outside Dhaka •{" "}
+              <b className="text-emerald-700">FREE on orders over {formatPrice(freeThreshold)}</b>
+              {threshold <= 0 && subtotal < freeThreshold && (
+                <> — add {formatPrice(freeThreshold - subtotal)} more to unlock free delivery</>
+              )}
+            </p>
             <div className="flex justify-between border-t border-neutral-100 pt-3 text-base font-extrabold">
               <span>Total</span>
               <span>{formatPrice(subtotal)}</span>
