@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { banners, categories, productImages, products, productVariants } from "@/db/schema";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { getSiteSettings } from "@/lib/settings";
+import { effectiveStockQuantity } from "@/lib/stock";
 import ProductCard from "@/components/ProductCard";
 import { isOptimizable } from "@/lib/utils";
 import Reveal from "@/components/Reveal";
@@ -23,13 +24,30 @@ async function withImages(rows: ProdRow[]) {
     if (!firstById[im.productId]) firstById[im.productId] = im.imageUrl;
   }
   const vRows = ids.length
-    ? await db.selectDistinct({ productId: productVariants.productId }).from(productVariants).where(inArray(productVariants.productId, ids))
+    ? await db
+        .select({
+          productId: productVariants.productId,
+          stockQuantity: productVariants.stockQuantity,
+          isAvailable: productVariants.isAvailable,
+        })
+        .from(productVariants)
+        .where(inArray(productVariants.productId, ids))
     : [];
-  const variantIds = new Set(vRows.map((v) => v.productId));
-  return { firstById, variantIds };
+  const variantsById: Record<string, { stockQuantity: number; isAvailable: boolean }[]> = {};
+  for (const v of vRows) {
+    if (!variantsById[v.productId]) variantsById[v.productId] = [];
+    variantsById[v.productId].push({ stockQuantity: v.stockQuantity, isAvailable: v.isAvailable });
+  }
+  const variantIds = new Set(Object.keys(variantsById));
+  return { firstById, variantIds, variantsById };
 }
 
-function toCard(p: ProdRow, firstById: Record<string, string>, variantIds: Set<string> = new Set()) {
+function toCard(
+  p: ProdRow,
+  firstById: Record<string, string>,
+  variantIds: Set<string> = new Set(),
+  variantsById: Record<string, { stockQuantity: number; isAvailable: boolean }[]> = {}
+) {
   return {
     id: p.id,
     name: p.name,
@@ -43,7 +61,7 @@ function toCard(p: ProdRow, firstById: Record<string, string>, variantIds: Set<s
         : 0,
     image: firstById[p.id] || null,
     availabilityStatus: p.availabilityStatus,
-    stockQuantity: p.stockQuantity,
+    stockQuantity: effectiveStockQuantity(p.stockQuantity, variantsById[p.id] || []),
     hasVariants: variantIds.has(p.id),
     isNewArrival: p.isNewArrival,
     soldCount: p.soldCount,
@@ -79,7 +97,7 @@ export default async function HomePage() {
   ]);
 
   const allProds = [...new Map([...newArrivals, ...featured, ...bestSellers, ...allRecent].map((p) => [p.id, p])).values()];
-  const { firstById, variantIds } = await withImages(allProds);
+  const { firstById, variantIds, variantsById } = await withImages(allProds);
   const hasSales = bestSellers.some((p) => p.soldCount > 0);
   const totalPublished = allRecent.length;
   const hero = heroBanners[0];
@@ -258,7 +276,7 @@ export default async function HomePage() {
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
             {newArrivals.map((p, i) => (
               <Reveal key={p.id} delay={(i % 4) * 70} className="h-full">
-                <ProductCard product={toCard(p, firstById, variantIds)} priority={i < 4} />
+                <ProductCard product={toCard(p, firstById, variantIds, variantsById)} priority={i < 4} />
               </Reveal>
             ))}
           </div>
@@ -302,7 +320,7 @@ export default async function HomePage() {
             <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
               {bestSellers.map((p, i) => (
                 <Reveal key={p.id} delay={(i % 4) * 70} className="h-full">
-                  <ProductCard product={toCard(p, firstById, variantIds)} />
+                  <ProductCard product={toCard(p, firstById, variantIds, variantsById)} />
                 </Reveal>
               ))}
             </div>
@@ -317,7 +335,7 @@ export default async function HomePage() {
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
             {featured.map((p, i) => (
               <Reveal key={p.id} delay={(i % 4) * 70} className="h-full">
-                <ProductCard product={toCard(p, firstById, variantIds)} />
+                <ProductCard product={toCard(p, firstById, variantIds, variantsById)} />
               </Reveal>
             ))}
           </div>
@@ -358,7 +376,7 @@ export default async function HomePage() {
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
             {allRecent.map((p, i) => (
               <Reveal key={p.id} delay={(i % 4) * 70} className="h-full">
-                <ProductCard product={toCard(p, firstById, variantIds)} priority={i < 4} />
+                <ProductCard product={toCard(p, firstById, variantIds, variantsById)} priority={i < 4} />
               </Reveal>
             ))}
           </div>
