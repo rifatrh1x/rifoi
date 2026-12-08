@@ -6,6 +6,7 @@ import { categories, productImages, products, productVariants } from "@/db/schem
 import { and, asc, desc, eq, inArray, ne } from "drizzle-orm";
 import ProductDetails from "@/components/ProductDetails";
 import ProductCard from "@/components/ProductCard";
+import { effectiveStockQuantity } from "@/lib/stock";
 import { SectionHeader } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
@@ -43,11 +44,20 @@ async function getProduct(slug: string) {
     const relIds = rel.map((r) => r.id);
     const relVariantRows = relIds.length
       ? await db
-          .selectDistinct({ productId: productVariants.productId })
+          .select({
+            productId: productVariants.productId,
+            stockQuantity: productVariants.stockQuantity,
+            isAvailable: productVariants.isAvailable,
+          })
           .from(productVariants)
           .where(inArray(productVariants.productId, relIds))
       : [];
-    const relVariantIds = new Set(relVariantRows.map((v) => v.productId));
+    const relVariantsById: Record<string, { stockQuantity: number; isAvailable: boolean }[]> = {};
+    for (const v of relVariantRows) {
+      if (!relVariantsById[v.productId]) relVariantsById[v.productId] = [];
+      relVariantsById[v.productId].push({ stockQuantity: v.stockQuantity, isAvailable: v.isAvailable });
+    }
+    const relVariantIds = new Set(Object.keys(relVariantsById));
     for (const r of rel) {
       const ri = await db
         .select()
@@ -63,7 +73,7 @@ async function getProduct(slug: string) {
         salePrice: r.salePrice,
         image: ri[0]?.imageUrl || null,
         availabilityStatus: r.availabilityStatus,
-        stockQuantity: r.stockQuantity,
+        stockQuantity: effectiveStockQuantity(r.stockQuantity, relVariantsById[r.id] || []),
         hasVariants: relVariantIds.has(r.id),
       });
     }
