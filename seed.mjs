@@ -2,11 +2,14 @@ import pg from "pg";
 import bcrypt from "bcryptjs";
 
 const { Pool } = pg;
-const url = process.env.DATABASE_URL || "postgresql://postgres:postgres@127.0.0.1:5432/app_db";
+const url = process.env.DATABASE_URL;
+if (!url) throw new Error("DATABASE_URL is required");
 const pool = new Pool({ connectionString: url });
 
-const adminEmail = process.env.ADMIN_EMAIL || "owner@rifoi.com";
-const adminPass = process.env.ADMIN_PASSWORD || "Rifoi@2026#Secure";
+const adminEmail = process.env.ADMIN_EMAIL;
+if (!adminEmail) throw new Error("ADMIN_EMAIL is required");
+const adminPass = process.env.ADMIN_PASSWORD;
+if (!adminPass) throw new Error("ADMIN_PASSWORD is required");
 const adminName = process.env.ADMIN_NAME || "RIFOI Owner";
 
 const CATS = [

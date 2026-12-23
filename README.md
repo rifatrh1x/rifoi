@@ -31,10 +31,11 @@ npm run dev
 
 ### Initial Admin Login
 
-Set in `.env` before seeding (defaults if not set):
+There are **no default admin credentials**. Set strong, unique values in `.env`
+before seeding — the seed script fails if they are missing:
 
-- Email: `ADMIN_EMAIL` (default `owner@rifoi.com`)
-- Password: `ADMIN_PASSWORD` (default `Rifoi@2026#Secure`)
+- `ADMIN_EMAIL` — the admin login email you choose
+- `ADMIN_PASSWORD` — a strong password you choose (never commit it)
 
 **Change the password after first login:** Admin → Settings & Payments → Security.
 
