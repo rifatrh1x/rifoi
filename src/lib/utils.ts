@@ -135,6 +135,21 @@ export function orderWhatsAppUrl(opts: {
   return `${base}?text=${encodeURIComponent(lines.join("\n"))}`;
 }
 
+/**
+ * JSON safe to inline inside <script type="application/ld+json">.
+ * Plain JSON.stringify does NOT escape "</script>", so a product name or
+ * description containing that text would break out of the script tag (XSS).
+ * Escaping <, > and & as unicode keeps the JSON valid and inert.
+ */
+export function safeJsonLd(data: unknown): string {
+  return JSON.stringify(data)
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/&/g, "\\u0026")
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029");
+}
+
 export function escapeHtml(s: string): string {
   return s
     .replace(/&/g, "&amp;")
