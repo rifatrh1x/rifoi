@@ -4,8 +4,12 @@ import { cookies } from "next/headers";
 const COOKIE_NAME = "rifoi_admin_session";
 
 function getSecret(): Uint8Array {
-  const secret =
-    process.env.ADMIN_SESSION_SECRET || "rifoi-dev-secret-change-in-production-please";
+  const secret = process.env.ADMIN_SESSION_SECRET;
+  if (!secret || secret.length < 32) {
+    throw new Error(
+      "ADMIN_SESSION_SECRET is required and must be at least 32 characters"
+    );
+  }
   return new TextEncoder().encode(secret);
 }
 
@@ -50,7 +54,13 @@ export async function getAdminSession(): Promise<{
       email: String(payload.email),
       name: String(payload.name ?? "Admin"),
     };
-  } catch {
+  } catch (err) {
+    if (
+      err instanceof Error &&
+      err.message.includes("ADMIN_SESSION_SECRET")
+    ) {
+      throw err;
+    }
     return null;
   }
 }
