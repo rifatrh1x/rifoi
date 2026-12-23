@@ -5,29 +5,30 @@ import { eq } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { createAdminSession } from "@/lib/auth";
+import {
+  clearRateLimit,
+  clientIp,
+  hitRateLimit,
+  peekRateLimit,
+  rateLimitResponse,
+} from "@/lib/rate-limit";
 
-const attempts = new Map<string, { count: number; lockedUntil: number }>();
-const MAX_ATTEMPTS = 5;
-const LOCK_MS = 5 * 60 * 1000;
+// Failed-login limits (per server instance, see lib/rate-limit):
+// - 5 failures for one IP + email in 5 minutes locks that pair briefly.
+//   Keying by IP+email (not email alone) means an attacker elsewhere cannot
+//   lock the owner out of his own account.
+// - 20 failures from one IP in 5 minutes stops password spraying across
+//   many email addresses.
+const MAX_FAILURES_PER_PAIR = 5;
+const MAX_FAILURES_PER_IP = 20;
+const WINDOW_MS = 5 * 60 * 1000;
 
-function clientIp(req: NextRequest): string {
-  return (
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    req.headers.get("x-real-ip") ||
-    "unknown"
-  );
-}
+// Not a real credential: compared against when the email does not exist so
+// response timing does not reveal whether an admin email is registered.
+const DUMMY_HASH = "$2b$10$S8FXcZguQ3SmcN16bvCUze73MbB87FHpXok7NmdD1fS4k8.iHgyku";
 
 export async function POST(req: NextRequest) {
   try {
-    const ip = clientIp(req);
-    const rec = attempts.get(ip);
-    if (rec && rec.lockedUntil > Date.now()) {
-      return NextResponse.json(
-        { error: "Too many failed attempts. Try again in a few minutes." },
-        { status: 429 }
-      );
-    }
     const body = await req.json();
     const parsed = z
       .object({ email: z.string().trim().email().max(255), password: z.string().min(1).max(200) })
@@ -35,22 +36,38 @@ export async function POST(req: NextRequest) {
     if (!parsed.success) {
       return NextResponse.json({ error: "Enter a valid email and password." }, { status: 400 });
     }
+    const email = parsed.data.email.toLowerCase();
+    const ip = clientIp(req);
+    const pairKey = `login:pair:${ip}:${email}`;
+    const ipKey = `login:ip:${ip}`;
+
+    const pairLimit = peekRateLimit(pairKey, MAX_FAILURES_PER_PAIR);
+    if (!pairLimit.ok) {
+      return rateLimitResponse(
+        pairLimit.retryAfterSec,
+        "Too many failed attempts. Try again in a few minutes."
+      );
+    }
+    const ipLimit = peekRateLimit(ipKey, MAX_FAILURES_PER_IP);
+    if (!ipLimit.ok) {
+      return rateLimitResponse(
+        ipLimit.retryAfterSec,
+        "Too many failed attempts. Try again in a few minutes."
+      );
+    }
+
     const [admin] = await db
       .select()
       .from(adminUsers)
-      .where(eq(adminUsers.email, parsed.data.email.toLowerCase()))
+      .where(eq(adminUsers.email, email))
       .limit(1);
-    const ok = admin ? await bcrypt.compare(parsed.data.password, admin.passwordHash) : false;
+    const ok = await bcrypt.compare(parsed.data.password, admin?.passwordHash ?? DUMMY_HASH);
     if (!admin || !ok) {
-      const next = { count: (rec?.count || 0) + 1, lockedUntil: 0 };
-      if (next.count >= MAX_ATTEMPTS) {
-        next.lockedUntil = Date.now() + LOCK_MS;
-        next.count = 0;
-      }
-      attempts.set(ip, next);
+      hitRateLimit(pairKey, MAX_FAILURES_PER_PAIR, WINDOW_MS);
+      hitRateLimit(ipKey, MAX_FAILURES_PER_IP, WINDOW_MS);
       return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });
     }
-    attempts.delete(ip);
+    clearRateLimit(pairKey);
     await createAdminSession({ id: admin.id, email: admin.email, name: admin.name });
     return NextResponse.json({ ok: true, user: { email: admin.email, name: admin.name } });
   } catch (e) {
