@@ -64,8 +64,10 @@ const PAGES: { slug: string; title: string; content: string }[] = [
 
 export async function seed() {
   // admin
-  const adminEmail = process.env.ADMIN_EMAIL || "owner@rifoi.com";
-  const adminPass = process.env.ADMIN_PASSWORD || "Rifoi@2026#Secure";
+  const adminEmail = process.env.ADMIN_EMAIL;
+  if (!adminEmail) throw new Error("ADMIN_EMAIL is required");
+  const adminPass = process.env.ADMIN_PASSWORD;
+  if (!adminPass) throw new Error("ADMIN_PASSWORD is required");
   const adminName = process.env.ADMIN_NAME || "RIFOI Owner";
   const existing = await db
     .select()
